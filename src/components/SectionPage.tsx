@@ -1,12 +1,10 @@
 import { Building2, Calendar, Clock, Code2, Layers3, Lightbulb, Mail, MapPin, Plus, Rocket, Trophy, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { type EventRecord, ecosystemData, ecosystemPeople } from '../data/ecosystem';
+import { buildWhatsAppApplyUrl, type EventRecord, ecosystemData, ecosystemPeople } from '../data/ecosystem';
 import { getEvents } from '../services/firebase';
 import { EcosystemVisual } from './EcosystemVisual';
 
 export type SectionPageName = 'ecosystem' | 'events' | 'opportunities';
-
-const opportunityTypes = ['Internships', 'Collaborations', 'Hackathons'];
 
 const whatWeDoOfferings = [
   {
@@ -315,78 +313,112 @@ function EventsPage() {
 }
 
 function OpportunitiesPage() {
-  const hasOpportunities = ecosystemData.opportunities.length > 0;
+  const opportunities = ecosystemData.opportunities;
+
   return (
     <>
       <PageHero
-        label="Engineering Careers & Bounties"
-        title="Verified Roles & Hackathons"
-        copy="Access software engineering internships, technical hackathons, and developer bounties backed by partner companies."
+        label="Engineering Careers & Internships"
+        title="Verified Internships"
+        copy="Access software engineering, AI, and product design internships backed by Gentricks partner teams."
       />
       <section className="opportunities section-space">
         <div className="site-container opportunities-layout">
           <div className="opportunities-board">
-            <div className="board-label"><Layers3 size={17} aria-hidden="true" /> Opportunity board</div>
-            <div className="opportunity-types">
-              {opportunityTypes.map((type, index) => {
-                if (type === 'Hackathons') {
-                  return (
-                    <a
-                      key={type}
-                      href="https://fts.aircwou.in/hackathon"
-                      target="_blank"
-                      rel="noreferrer"
-                      style={{
-                        minHeight: '58px',
-                        padding: '13px',
-                        borderRight: '1px solid var(--line-dark)',
-                        borderBottom: '1px solid var(--line-dark)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        color: 'inherit',
-                        textDecoration: 'none',
-                        background: 'rgba(242, 214, 10, 0.08)',
-                      }}
-                      title="Register for AGENTIC X 2.0 Hackathon"
-                    >
-                      0{index + 1} / {type}
-                    </a>
-                  );
-                }
-                return <span key={type}>0{index + 1} / {type}</span>;
-              })}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+              <div className="board-label"><Layers3 size={17} aria-hidden="true" /> Open Internships</div>
+              <span style={{ fontFamily: 'var(--mono)', fontSize: '0.72rem', padding: '4px 10px', background: 'var(--ink)', color: 'var(--yellow)', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+                {opportunities.length} {opportunities.length === 1 ? 'Role' : 'Roles'} Open
+              </span>
             </div>
 
-            {hasOpportunities && (
-              <div className="opportunity-listings" style={{ marginTop: '28px', borderTop: '1px solid var(--line-dark)', paddingTop: '22px' }}>
-                {ecosystemData.opportunities.map((opp) => (
-                  <article key={opp.id} className="opportunity-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', padding: '18px 20px', background: 'rgba(0, 0, 0, 0.04)', border: '1px solid var(--line-dark)', marginBottom: '14px' }}>
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
-                        <span style={{ fontFamily: 'var(--mono)', fontSize: '0.68rem', padding: '3px 8px', background: 'var(--ink)', color: 'var(--yellow)', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.05em' }}>
-                          {opp.type}
-                        </span>
-                        <span style={{ fontSize: '0.82rem', color: '#555', fontFamily: 'var(--mono)' }}>
-                          {opp.dates ? `${opp.dates} · ${opp.organization}` : opp.organization}
-                        </span>
-                      </div>
-                      <h3 style={{ margin: '0 0 4px', fontSize: '1.25rem', fontWeight: 700, color: 'var(--ink)' }}>{opp.title}</h3>
-                      {opp.deadline && <p style={{ margin: 0, fontSize: '0.85rem', color: '#555' }}>{opp.deadline}</p>}
-                    </div>
-                    <a
-                      href={opp.link || 'https://fts.aircwou.in/hackathon'}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="button button-dark"
-                      style={{ minHeight: '38px', padding: '0 18px', fontSize: '0.85rem' }}
+            <div className="opportunity-listings" style={{ marginTop: '20px', borderTop: '1px solid var(--line-dark)', paddingTop: '22px' }}>
+              {opportunities.length > 0 ? (
+                opportunities.map((opp) => {
+                  const metaParts = [opp.organization, opp.mode, opp.duration, opp.dates, opp.stipend].filter(Boolean);
+                  const applyHref = opp.link || buildWhatsAppApplyUrl(opp.title, opp.organization);
+                  const isExternal = applyHref.startsWith('http');
+                  return (
+                    <article
+                      key={opp.id}
+                      className="opportunity-card"
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: '16px',
+                        padding: '20px',
+                        background: 'rgba(0, 0, 0, 0.04)',
+                        border: '1px solid var(--line-dark)',
+                        marginBottom: '14px',
+                      }}
                     >
-                      Apply / Register
-                    </a>
-                  </article>
-                ))}
+                      <div style={{ flex: '1 1 320px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '8px' }}>
+                          <span style={{ fontFamily: 'var(--mono)', fontSize: '0.68rem', padding: '3px 8px', background: 'var(--ink)', color: 'var(--yellow)', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.05em' }}>
+                            {opp.type}
+                          </span>
+                          {metaParts.length > 0 && (
+                            <span style={{ fontSize: '0.8rem', color: '#555', fontFamily: 'var(--mono)' }}>
+                              {metaParts.join(' · ')}
+                            </span>
+                          )}
+                        </div>
+                        <h3 style={{ margin: '0 0 6px', fontSize: '1.22rem', fontWeight: 700, color: 'var(--ink)' }}>{opp.title}</h3>
+                        {opp.description && (
+                          <p style={{ margin: '0 0 6px', fontSize: '0.9rem', lineHeight: 1.5, color: '#3b3b34' }}>{opp.description}</p>
+                        )}
+                        {opp.deadline && <p style={{ margin: 0, fontSize: '0.82rem', color: '#555', fontFamily: 'var(--mono)' }}>{opp.deadline}</p>}
+                      </div>
+                      <a
+                        href={applyHref}
+                        target={isExternal ? '_blank' : undefined}
+                        rel={isExternal ? 'noreferrer' : undefined}
+                        className="button button-dark"
+                        style={{ minHeight: '38px', padding: '0 18px', fontSize: '0.85rem' }}
+                      >
+                        Apply Now
+                      </a>
+                    </article>
+                  );
+                })
+              ) : (
+                <p style={{ margin: '8px 0 18px', color: '#555', fontSize: '0.92rem' }}>
+                  No internships open right now. Check back soon or reach out to collaborate.
+                </p>
+              )}
+
+              <div
+                style={{
+                  marginTop: '20px',
+                  padding: '18px 20px',
+                  border: '1px dashed var(--line-dark)',
+                  background: 'rgba(242, 214, 10, 0.14)',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '14px',
+                }}
+              >
+                <div>
+                  <strong style={{ display: 'block', fontSize: '1rem', color: 'var(--ink)', marginBottom: '4px' }}>
+                    Hiring Interns or Posting an Opportunity?
+                  </strong>
+                  <span style={{ fontSize: '0.88rem', color: '#45453d' }}>
+                    Send role details, stipend/duration, and apply link to <strong>collab@gentricks.in</strong>.
+                  </span>
+                </div>
+                <a
+                  href="mailto:collab@gentricks.in?subject=Post%20an%20Internship%20or%20Opportunity%20on%20GENTRICKS"
+                  className="button button-dark"
+                  style={{ minHeight: '38px', padding: '0 16px', fontSize: '0.82rem', gap: '6px' }}
+                >
+                  <Mail size={14} aria-hidden="true" /> Post a Role
+                </a>
               </div>
-            )}
+            </div>
           </div>
         </div>
       </section>

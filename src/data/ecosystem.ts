@@ -21,13 +21,25 @@ export interface EventRecord {
   bannerImage?: string;
 }
 
+export const WHATSAPP_APPLY_NUMBER = '916305081722';
+
+export function buildWhatsAppApplyUrl(title: string, organization?: string): string {
+  const orgSuffix = organization ? ` at ${organization}` : '';
+  const message = `Hi GENTRICKS Team, I'm interested in the ${title}${orgSuffix}. Please share the next steps to apply.`;
+  return `https://wa.me/${WHATSAPP_APPLY_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
 export interface OpportunityRecord {
   id: string;
   title: string;
-  type: 'internship' | 'hackathon' | 'collaboration';
+  type: 'internship';
   organization?: string;
+  mode?: string;
+  duration?: string;
+  stipend?: string;
   deadline?: string;
   dates?: string;
+  description?: string;
   link?: string;
   communityId?: string;
 }
@@ -55,14 +67,39 @@ export const ecosystemData: {
     },
   ],
   opportunities: [
+    // Starter internship, AI, and collaboration listings — edit or add entries here
     {
-      id: 'agentic-x-2-opp',
-      title: 'AGENTIC X 2.0 Hackathon',
-      type: 'hackathon',
-      organization: 'Woxsen University',
-      deadline: 'Round 1: 27 Nov · Shortlist: 28 Nov',
-      dates: '8–9 Dec',
-      link: 'https://fts.aircwou.in/hackathon',
+      id: 'fullstack-intern-starter',
+      title: 'Full-Stack Engineering Intern',
+      type: 'internship',
+      organization: 'Gentricks Partner Network',
+      mode: 'Remote / Hybrid',
+      duration: '8–12 weeks',
+      stipend: 'Paid Stipend',
+      deadline: 'Rolling applications',
+      description: 'Build production React, TypeScript, and API-driven web apps alongside early-stage engineering teams.',
+    },
+    {
+      id: 'ai-systems-intern-starter',
+      title: 'AI & Agentic Systems Intern',
+      type: 'internship',
+      organization: 'Gentricks Ecosystem',
+      mode: 'Remote',
+      duration: '8 weeks',
+      stipend: 'Paid Stipend',
+      deadline: 'Rolling applications',
+      description: 'Prototype autonomous agent workflows, LLM integrations, and evaluation pipelines with builder mentors.',
+    },
+    {
+      id: 'product-design-intern-starter',
+      title: 'Product & UI/UX Design Intern',
+      type: 'internship',
+      organization: 'Gentricks Studio & Partners',
+      mode: 'Remote',
+      duration: '6–8 weeks',
+      stipend: 'Stipend + Portfolio Track',
+      deadline: 'Rolling applications',
+      description: 'Craft clean interfaces, design systems, and interactive demos for developer tools and student-led products.',
     },
   ],
 };

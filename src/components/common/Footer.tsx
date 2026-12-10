@@ -38,7 +38,6 @@ export function Footer() {
             <a href="#privacy-policy">Privacy Policy</a>
             <a href="#terms">Terms & Conditions</a>
             <a href="#privacy-requests">Manage Your Data</a>
-            <a href="#grievance">Grievance Redressal</a>
           </div>
         </div>
 
@@ -65,9 +64,6 @@ export function Footer() {
       </div>
       <div className="site-container footer-bottom">
         <span>© 2026 GENTRICKS. All rights reserved.</span>
-        <span className="footer-legal-inline">
-          <a href="#privacy-policy">Privacy Policy</a> · <a href="#terms">Terms & Conditions</a> · <a href="#privacy-requests">Data Rights</a> · DPDP Act 2023 Ready
-        </span>
       </div>
     </footer>
   );

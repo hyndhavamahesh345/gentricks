@@ -1,4 +1,4 @@
-import { ChevronDown, Zap, Hammer, Users, Trophy, Rocket, Flag, PenTool, Lightbulb, Mail } from 'lucide-react';
+import { Zap, Hammer, Users, Trophy, Rocket, Flag, PenTool, Lightbulb, Mail } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { submitCommunityMember } from '../services/firebase';
 
@@ -133,46 +133,10 @@ const profileCards = [
   },
 ] as const;
 
-const faqItems = [
-  {
-    question: 'What is GENTRICKS?',
-    answer: 'GENTRICKS is a technology ecosystem and launchpad across Andhra Pradesh, Telangana, and India. We bring together developers, designers, students, and early founders to build AI agents, compete in hackathons, and ship production software.',
-  },
-  {
-    question: 'Who can join GENTRICKS?',
-    answer: 'Anyone actively building or learning modern tech—software developers, UI/UX designers, college students, and technical founders across India.',
-  },
-  {
-    question: 'How do I participate in the ecosystem?',
-    answer: 'Join our WhatsApp community first. From there, join upcoming learning sprints, compete in weekend hackathons like AGENTIC X 2.0, demo your builds, or apply to lead a campus chapter.',
-  },
-  {
-    question: 'What programs does GENTRICKS offer?',
-    answer: 'We organize technical hackathons, hands-on engineering workshops, campus developer chapters, and connect builders to internship and hiring opportunities.',
-  },
-  {
-    question: 'Are there costs to join or participate?',
-    answer: 'Joining the community is free. Individual programs, workshops, or events may have their own terms—details are shared when you register.',
-  },
-  {
-    question: 'How does the Join form work?',
-    answer: 'Submit your details through the form below. We\'ll keep you updated on programs, events, hackathons, and opportunities. Your data is handled per our Privacy Policy.',
-  },
-  {
-    question: 'Where is GENTRICKS based?',
-    answer: 'Active across Andhra Pradesh, Telangana, and expanding to builder chapters across India.',
-  },
-  {
-    question: 'How can I partner or sponsor?',
-    answer: 'Email collab@gentricks.in to discuss partnerships, sponsorships, or institutional collaborations.',
-  },
-] as const;
-
 export function Homepage() {
   const [joinForm, setJoinForm] = useState({ full_name: '', email: '', phone: '', city: '', role: '', interests: '', consent: false });
   const [joinStatus, setJoinStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [activeStep, setActiveStep] = useState(0);
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
 
   // Scroll reveal observer
@@ -211,10 +175,6 @@ export function Homepage() {
     }
   };
 
-  const toggleFaq = (index: number) => {
-    setOpenFaq((prev) => (prev === index ? null : index));
-  };
-
   return (
     <>
       <section className="hero" aria-labelledby="hero-title" ref={setSectionRef(0)}>
@@ -225,7 +185,6 @@ export function Homepage() {
             <p className="hero-description reveal reveal-fade-up reveal-delay-1">GENTRICKS is a technology-driven ecosystem for builders, creators, students, and entrepreneurs.</p>
             <div className="hero-actions reveal reveal-fade-up reveal-delay-2">
               <a href="#join" className="button button-primary button-interactive">Join GENTRICKS</a>
-              <a href="#events" className="button button-secondary button-interactive">Explore Events & AGENTIC X 2.0</a>
             </div>
             <p className="hero-note reveal reveal-fade reveal-delay-3">Built to grow with people across India.</p>
           </div>
@@ -235,51 +194,6 @@ export function Homepage() {
         </div>
         <div className="site-container hero-manifesto reveal reveal-fade reveal-delay-4" aria-label="GENTRICKS values"><span>People before profiles.</span><span>Ideas into action.</span><span>Ambition with community.</span></div>
       </section>
-
-      {/* Featured Flagship Event Spotlight Bar */}
-      <div className="site-container" style={{ marginTop: '-20px', marginBottom: '36px', position: 'relative', zIndex: 5 }}>
-        <a
-          href="#events"
-          className="reveal reveal-fade-up"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '16px',
-            padding: '14px 22px',
-            background: 'rgba(255, 222, 0, 0.07)',
-            border: '1px solid rgba(255, 222, 0, 0.3)',
-            borderRadius: '8px',
-            color: 'var(--paper)',
-            textDecoration: 'none',
-            backdropFilter: 'blur(8px)',
-            transition: 'border-color 180ms ease, background 180ms ease',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-            <span
-              style={{
-                fontFamily: 'var(--mono)',
-                fontSize: '0.68rem',
-                padding: '3px 8px',
-                background: 'var(--yellow)',
-                color: '#000',
-                fontWeight: 700,
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-                borderRadius: '3px',
-              }}
-            >
-              Flagship Event
-            </span>
-            <strong style={{ fontSize: '0.96rem', letterSpacing: '-0.01em' }}>AGENTIC X 2.0 Hackathon</strong>
-            <span style={{ color: 'var(--muted)', fontSize: '0.85rem' }}>8–9 Dec · Woxsen University · Round 1 Closes 27 Nov</span>
-          </div>
-          <span style={{ display: 'inline-flex', alignItems: 'center', color: 'var(--yellow)', fontWeight: 600, fontSize: '0.86rem', flexShrink: 0 }}>
-            View Details
-          </span>
-        </a>
-      </div>
 
       <section className="intro section-space" aria-labelledby="intro-title" ref={setSectionRef(1)}>
         <div className="site-container intro-grid">
@@ -402,43 +316,7 @@ export function Homepage() {
         </div>
       </section>
 
-      {/* FAQ Accordion */}
-      <section id="faq" className="faq-section section-space" aria-labelledby="faq-title" ref={setSectionRef(4)}>
-        <div className="site-container">
-          <div className="section-lead reveal reveal-fade-up">
-            <p className="eyebrow"><span aria-hidden="true" /> FAQ</p>
-            <h2 id="faq-title">Questions Answered</h2>
-          </div>
-
-          <div className="faq-grid reveal reveal-fade-up reveal-delay-1">
-            {faqItems.map((item, index) => (
-              <article key={index} className="faq-item interactive-card-light">
-                <button
-                  type="button"
-                  className="faq-question"
-                  aria-expanded={openFaq === index}
-                  aria-controls={`faq-answer-${index}`}
-                  id={`faq-question-${index}`}
-                  onClick={() => toggleFaq(index)}
-                >
-                  <span>{item.question}</span>
-                  <ChevronDown size={18} aria-hidden="true" className={`faq-icon ${openFaq === index ? 'rotated' : ''}`} />
-                </button>
-                <div
-                  id={`faq-answer-${index}`}
-                  role="region"
-                  aria-labelledby={`faq-question-${index}`}
-                  className={`faq-answer ${openFaq === index ? 'expanded' : 'collapsed'}`}
-                >
-                  <p>{item.answer}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="join" className="join-section" aria-labelledby="join-title" ref={setSectionRef(5)}>
+      <section id="join" className="join-section" aria-labelledby="join-title" ref={setSectionRef(4)}>
         <div className="site-container join-card">
           <div className="join-card-copy reveal reveal-slide-left">
             <p className="eyebrow eyebrow-dark"><span aria-hidden="true" /> The next generation is already in motion</p>

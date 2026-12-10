@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-
 :root {
   --ink: #0a0a08;
   --ink-soft: #151511;
@@ -164,7 +162,6 @@ section.is-visible .reveal,
 .hero.is-visible .reveal,
 .intro.is-visible .reveal,
 .our-story-section.is-visible .reveal,
-.faq-section.is-visible .reveal,
 .join-section.is-visible .reveal {
   animation-play-state: running;
 }
@@ -236,24 +233,6 @@ section.is-visible .reveal,
   }
 }
 
-/* FAQ accordion animation */
-.faq-answer {
-  overflow: hidden;
-  transition: max-height 300ms ease, opacity 220ms ease, padding 220ms ease;
-}
-
-.faq-answer.collapsed {
-  max-height: 0;
-  opacity: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-}
-
-.faq-answer.expanded {
-  max-height: 500px;
-  opacity: 1;
-}
-
 /* ==========================================================================
    Ecosystem Flow Steps
    ========================================================================== */
@@ -279,7 +258,7 @@ section.is-visible .reveal,
   background: rgba(255, 255, 255, 0.02);
   color: var(--paper);
   font-family: var(--mono);
-  font-size: 0.68rem;
+  font-size: 0.76rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -323,7 +302,7 @@ section.is-visible .reveal,
   margin: 0 0 12px;
   font-size: clamp(1.5rem, 2.5vw, 2rem);
   font-weight: 600;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.025em;
   color: var(--paper);
 }
 
@@ -333,71 +312,6 @@ section.is-visible .reveal,
   color: var(--muted);
   font-size: 1rem;
   line-height: 1.6;
-}
-
-/* ==========================================================================
-   FAQ Accordion Styles
-   ========================================================================== */
-.faq-section {
-  background: var(--ink-soft);
-  border-top: 1px solid var(--line);
-}
-
-.faq-grid {
-  display: grid;
-  gap: 16px;
-  margin-top: clamp(36px, 5vw, 56px);
-}
-
-.faq-item {
-  border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.02);
-  overflow: hidden;
-}
-
-.faq-question {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 20px 24px;
-  background: transparent;
-  border: none;
-  color: var(--paper);
-  font-family: var(--display);
-  font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  text-align: left;
-  cursor: pointer;
-  transition: color 180ms ease;
-}
-
-.faq-question:hover {
-  color: var(--yellow);
-}
-
-.faq-icon {
-  display: flex;
-  flex-shrink: 0;
-  margin-left: 16px;
-  color: var(--yellow);
-  transition: transform 220ms ease;
-}
-
-.faq-icon.rotated {
-  transform: rotate(180deg);
-}
-
-.faq-answer {
-  padding: 0 24px;
-  color: var(--muted);
-  font-size: 0.95rem;
-  line-height: 1.65;
-}
-
-.faq-answer p {
-  margin: 0 0 20px;
 }
 
 /* ==========================================================================
@@ -444,7 +358,7 @@ section.is-visible .reveal,
   padding: 8px 12px;
   color: #c8c8be;
   font-family: var(--mono);
-  font-size: 0.68rem;
+  font-size: 0.85rem;
   letter-spacing: 0.055em;
   text-transform: uppercase;
   border-radius: 6px;
@@ -488,8 +402,8 @@ h1 {
   color: var(--paper);
   font-size: clamp(3.25rem, 6.55vw, 6.8rem);
   font-weight: 600;
-  letter-spacing: -0.076em;
-  line-height: 0.93;
+  letter-spacing: -0.035em;
+  line-height: 1;
 }
 
 h1 em,
@@ -502,8 +416,8 @@ h2 {
   margin-bottom: 0;
   font-size: clamp(2.2rem, 3.9vw, 4.3rem);
   font-weight: 600;
-  letter-spacing: -0.065em;
-  line-height: 0.97;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
 }
 
 .eyebrow {
@@ -513,7 +427,7 @@ h2 {
   margin-bottom: 20px;
   color: var(--yellow);
   font-family: var(--mono);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.08em;
   line-height: 1.4;
@@ -548,7 +462,7 @@ h2 {
   gap: 9px;
   padding: 12px 19px;
   border: 1px solid transparent;
-  font-size: 0.86rem;
+  font-size: 0.9rem;
   font-weight: 600;
   line-height: 1;
   transition: transform 180ms ease, background 180ms ease, border-color 180ms ease, color 180ms ease;
@@ -663,7 +577,7 @@ h2 {
 .nav-links-list a {
   color: #c8c8be;
   font-family: var(--mono);
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   letter-spacing: 0.055em;
   text-transform: uppercase;
   transition: color 160ms ease;
@@ -685,7 +599,7 @@ h2 {
   padding: 9px 13px;
   background: var(--yellow);
   color: var(--ink);
-  font-size: 0.77rem;
+  font-size: 0.84rem;
   font-weight: 700;
   transition: background 160ms ease, transform 160ms ease;
 }
@@ -791,7 +705,7 @@ h2 {
 
 .hero h1 {
   font-size: clamp(2.8rem, 4.5vw, 5rem);
-  line-height: 0.96;
+  line-height: 1.02;
 }
 
 .hero-actions {
@@ -1147,23 +1061,26 @@ h2 {
 
 .person-row {
   display: grid;
-  grid-template-columns: 40px 1fr 24px;
-  gap: 12px;
-  align-items: center;
-  min-height: 78px;
+  grid-template-columns: 36px 1fr;
+  gap: 14px;
+  align-items: start;
+  padding: 20px 18px;
   border-bottom: 1px solid var(--line);
-  transition: padding 180ms ease, background 180ms ease;
+  transition: background 180ms ease, border-color 180ms ease;
 }
 
 .person-row:hover {
-  padding-inline: 14px;
   background: rgba(242, 214, 10, 0.06);
 }
 
 .person-number {
   color: var(--yellow);
   font-family: var(--mono);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  padding-top: 3px;
 }
 
 .person-row h3 {
@@ -1984,7 +1901,7 @@ h2 {
 .join-error {
   color: #7b1b0b;
   font-family: var(--mono);
-  font-size: 0.62rem;
+  font-size: 0.78rem;
 }
 
 /* Footer */
@@ -2046,7 +1963,7 @@ h2 {
   gap: 7px;
   width: fit-content;
   color: #c8c8be;
-  font-size: 0.77rem;
+  font-size: 0.85rem;
   line-height: 1.35;
   transition: color 160ms ease;
 }
@@ -2069,7 +1986,7 @@ h2 {
 .footer-links a {
   color: #a5a59b;
   font-family: var(--mono);
-  font-size: 0.66rem;
+  font-size: 0.78rem;
   transition: color 160ms ease;
 }
 
@@ -2128,7 +2045,7 @@ h2 {
   border-top: 1px solid var(--line);
   color: #77776e;
   font-family: var(--mono);
-  font-size: 0.58rem;
+  font-size: 0.74rem;
   letter-spacing: 0.035em;
   text-transform: uppercase;
 }
@@ -2139,7 +2056,7 @@ h2 {
   }
 
   .nav-links-list a {
-    font-size: 0.58rem;
+    font-size: 0.72rem;
   }
 
   .main-nav {
@@ -2522,10 +2439,9 @@ h2 {
 
 .person-row {
   width: 100%;
-  padding: 0;
   border-top: 0;
   border-right: 0;
-  border-left: 0;
+  border-left: 2px solid transparent;
   border-radius: 0;
   background: transparent;
   color: var(--paper);
@@ -2536,29 +2452,28 @@ h2 {
 
 .person-row:hover,
 .person-row.is-active {
-  padding-right: 14px;
-  padding-left: 14px;
   background: rgba(242, 214, 10, 0.08);
+  border-left-color: var(--yellow);
 }
 
 .person-copy {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
 .person-copy strong {
   color: var(--paper);
-  font-size: clamp(1.15rem, 2vw, 1.65rem);
+  font-size: clamp(1.2rem, 1.8vw, 1.45rem);
   font-weight: 600;
-  letter-spacing: -0.045em;
-  line-height: 1;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
 }
 
 .person-copy small {
-  color: #898980;
-  font-size: 0.82rem;
-  line-height: 1.4;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.55;
 }
 
 .person-row.is-active .person-copy strong,
@@ -2867,11 +2782,11 @@ h2 {
   }
 
   .person-row {
-    min-height: 70px;
+    padding: 16px 14px;
   }
 
   .person-copy {
-    gap: 4px;
+    gap: 6px;
   }
 
   .person-copy strong {
@@ -2879,7 +2794,7 @@ h2 {
   }
 
   .person-copy small {
-    font-size: 0.75rem;
+    font-size: 0.86rem;
   }
 
   .ecosystem-feature-copy {
@@ -3052,7 +2967,7 @@ h2 {
 
 .legal-section h2 {
   font-size: clamp(1.4rem, 2.5vw, 1.9rem);
-  letter-spacing: -0.04em;
+  letter-spacing: -0.025em;
   color: var(--paper);
   border-bottom: 1px solid var(--line);
   padding-bottom: 12px;
@@ -3104,7 +3019,7 @@ h2 {
   background: var(--ink-raised);
   color: var(--yellow);
   font-family: var(--mono);
-  font-size: 0.68rem;
+  font-size: 0.76rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   border-bottom: 1px solid var(--line);
@@ -3780,7 +3695,7 @@ h2 {
 .our-story-lead h2 {
   font-size: clamp(1.75rem, 2.5vw, 2.55rem);
   line-height: 1.08;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.03em;
   margin-bottom: 22px;
 }
 
@@ -3891,7 +3806,7 @@ h2 {
   gap: 7px;
   color: var(--yellow);
   font-family: var(--mono);
-  font-size: 0.68rem;
+  font-size: 0.76rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;

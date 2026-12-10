@@ -148,15 +148,15 @@ function EventsPage() {
                         fontFamily: 'var(--mono)',
                         fontSize: '0.68rem',
                         padding: '4px 9px',
-                        background: 'var(--yellow)',
-                        color: '#000',
+                        background: event.status === 'past' ? 'rgba(255, 255, 255, 0.08)' : 'var(--yellow)',
+                        color: event.status === 'past' ? 'var(--muted)' : '#000',
                         fontWeight: 700,
                         textTransform: 'uppercase',
                         letterSpacing: '0.05em',
                         borderRadius: '3px',
                       }}
                     >
-                      {event.category || 'Event'} · {event.format}
+                      {event.category || 'Event'} · {event.status === 'past' ? 'Completed' : event.format}
                     </span>
                     {event.dates && (
                       <span style={{ fontFamily: 'var(--mono)', fontSize: '0.8rem', color: 'var(--yellow)', fontWeight: 600 }}>
@@ -188,7 +188,7 @@ function EventsPage() {
                         <span>Dates: {event.dates}</span>
                       </div>
                     )}
-                    {event.round1Deadline && (
+                    {event.status !== 'past' && event.round1Deadline && (
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <Clock size={15} style={{ color: 'var(--yellow)', flexShrink: 0 }} aria-hidden="true" />
                         <span>Round 1: {event.round1Deadline} {event.shortlistDate ? `· Shortlist: ${event.shortlistDate}` : ''}</span>
@@ -198,15 +198,25 @@ function EventsPage() {
                 </div>
 
                 <div style={{ paddingTop: '18px', borderTop: '1px solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-                  <a
-                    href={event.link || '#join'}
-                    target={event.link ? '_blank' : undefined}
-                    rel={event.link ? 'noreferrer' : undefined}
-                    className="button button-primary"
-                    style={{ flex: 1, justifyContent: 'center' }}
-                  >
-                    Register Now
-                  </a>
+                  {event.status === 'past' ? (
+                    <span
+                      className="button button-secondary"
+                      style={{ flex: 1, justifyContent: 'center', opacity: 0.65, cursor: 'default' }}
+                      aria-disabled="true"
+                    >
+                      Completed
+                    </span>
+                  ) : (
+                    <a
+                      href={event.link || '#join'}
+                      target={event.link ? '_blank' : undefined}
+                      rel={event.link ? 'noreferrer' : undefined}
+                      className="button button-primary"
+                      style={{ flex: 1, justifyContent: 'center' }}
+                    >
+                      Register Now
+                    </a>
+                  )}
                   <a
                     href="mailto:collab@gentricks.in?subject=Event%20Inquiry%20-%20"
                     className="button button-ghost"

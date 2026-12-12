@@ -19,7 +19,7 @@ export function Footer() {
               <GentricksLogo className="footer-logo" />
             </span>
           </a>
-          <p>Where the Next Generation Connects, Creates, and Leads.</p>
+          <p>Gentricks — Where Builders Connect, Create &amp; Lead</p>
           <address className="footer-contact">
             <a href="mailto:collab@gentricks.in"><Mail size={15} aria-hidden="true" /><span>Collab:</span> collab@gentricks.in</a>
             <a href="mailto:support@gentricks.in"><Mail size={15} aria-hidden="true" /><span>Support:</span> support@gentricks.in</a>

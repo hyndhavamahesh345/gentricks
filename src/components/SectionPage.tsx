@@ -72,7 +72,7 @@ function EventsPage() {
       <PageHero
         label="Hackathons & Sprints"
         title="Build, Ship, and Compete"
-        copy="Flagship hackathons, live code sprints, and builder meetups across Andhra Pradesh, Telangana, and India. Hosting an event? Send details to collab@gentricks.in."
+        copy="Flagship hackathons, live code sprints, and builder meetups across India. Hosting an event? Send details to collab@gentricks.in."
       />
 
       {/* 1. Live Events Section */}

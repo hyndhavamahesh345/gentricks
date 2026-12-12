@@ -14,8 +14,8 @@ const legalPages: AppRoute[] = ['privacy-policy', 'terms', 'privacy-requests', '
 
 const routeMeta: Record<AppRoute | 'home', { title: string; description: string }> = {
   home: {
-    title: 'GENTRICKS | Where the Next Generation Connects, Creates, and Leads.',
-    description: 'GENTRICKS is a technology and innovation ecosystem empowering builders, creators, students, and entrepreneurs across Andhra Pradesh, Telangana, and India.',
+    title: 'GENTRICKS | Where Builders Connect, Create & Lead',
+    description: 'Gentricks is a student tech community across India. We run hackathons, workshops and webinars where you learn a skill, build a project, and show it to people who can help you grow.',
   },
   ecosystem: {
     title: 'Ecosystem Pathways | GENTRICKS',
@@ -23,7 +23,7 @@ const routeMeta: Record<AppRoute | 'home', { title: string; description: string 
   },
   events: {
     title: 'Events & Hackathons | GENTRICKS',
-    description: 'Explore GENTRICKS hackathons, hands-on code sprints, and builder meetups across Andhra Pradesh, Telangana, and India.',
+    description: 'Explore GENTRICKS hackathons, hands-on code sprints, and builder meetups across India.',
   },
   opportunities: {
     title: 'Internships & Opportunities | GENTRICKS',

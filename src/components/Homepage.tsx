@@ -21,8 +21,8 @@ const ecosystemSteps: EcosystemStep[] = [
     label: 'LEARN',
     tag: 'Skill Sprints',
     icon: Zap,
-    title: 'Master Emerging Tech By Doing',
-    description: 'Hands-on learning sprints, masterclasses, and builder sessions covering AI agents, system architecture, and production engineering.',
+    title: 'Learn by building',
+    description: 'Hands-on learning sprints, sessions, and workshops covering AI tools, product building, and practical engineering.',
     actionLabel: 'Join Learning Sprints',
     actionHref: '#join',
   },
@@ -42,7 +42,7 @@ const ecosystemSteps: EcosystemStep[] = [
     tag: 'Community & Squads',
     icon: Users,
     title: 'Find Your Co-Builders & Team',
-    description: 'Connect with fellow developers, UI designers, and creators across Andhra Pradesh, Telangana, and India. Form squads for hackathons and open-source builds.',
+    description: 'Connect with fellow developers, UI designers, and creators across India. Form squads for hackathons and open-source builds.',
     actionLabel: 'Join WhatsApp Community',
     actionHref: 'https://chat.whatsapp.com/F6F4Z2NukhG52S7xP9on9J',
   },
@@ -180,56 +180,47 @@ export function Homepage() {
       <section className="hero" aria-labelledby="hero-title" ref={setSectionRef(0)}>
         <div className="site-container hero-grid">
           <div className="hero-copy reveal reveal-fade-up">
-            <p className="eyebrow hero-eyebrow"><span aria-hidden="true" /> A technology and innovation ecosystem</p>
-            <h1 id="hero-title">Where the Next Generation <em>Connects, Creates,</em> and Leads.</h1>
-            <p className="hero-description reveal reveal-fade-up reveal-delay-1">GENTRICKS is a technology-driven ecosystem for builders, creators, students, and entrepreneurs.</p>
+            <p className="eyebrow hero-eyebrow"><span aria-hidden="true" /> Student tech community across India</p>
+            <h1 id="hero-title">Where Builders Connect, Create &amp; Lead</h1>
+            <p className="hero-description reveal reveal-fade-up reveal-delay-1">Gentricks is a student tech community across India. We run hackathons, workshops and webinars where you learn a skill, build a project, and show it to people who can help you grow.</p>
             <div className="hero-actions reveal reveal-fade-up reveal-delay-2">
-              <a href="#join" className="button button-primary button-interactive">Join GENTRICKS</a>
+              <a href="#join" className="button button-primary button-interactive">Join the Community</a>
+              <a href="#events" className="button button-secondary button-interactive">See Events</a>
             </div>
-            <p className="hero-note reveal reveal-fade reveal-delay-3">Built to grow with people across India.</p>
           </div>
           <figure className="hero-visual hero-image-visual reveal reveal-slide-right reveal-delay-2">
             <img src="/gentricks-signal-v1.png" alt="GENTRICKS community and builders collaborating." width="1600" height="1067" fetchPriority="high" />
           </figure>
         </div>
-        <div className="site-container hero-manifesto reveal reveal-fade reveal-delay-4" aria-label="GENTRICKS values"><span>People before profiles.</span><span>Ideas into action.</span><span>Ambition with community.</span></div>
       </section>
 
-      <section className="intro section-space" aria-labelledby="intro-title" ref={setSectionRef(1)}>
-        <div className="site-container intro-grid">
-          <p className="intro-marker reveal reveal-fade-up">01 <span>INTRODUCTION</span></p>
-          <div><h2 id="intro-title" className="reveal reveal-fade-up reveal-delay-1">A place to move from potential to reality.</h2></div>
-          <p className="intro-copy reveal reveal-fade-up reveal-delay-2">GENTRICKS brings people, technology, and ideas into the same conversation—so the next generation can learn, make, collaborate, and lead with intent.</p>
-        </div>
-      </section>
-
-      {/* 02 / OUR STORY - Keep exactly as-is */}
-      <section id="our-story" className="our-story-section section-space" aria-labelledby="story-title" ref={setSectionRef(2)}>
+      {/* 01 / OUR STORY */}
+      <section id="our-story" className="our-story-section section-space" aria-labelledby="story-title" ref={setSectionRef(1)}>
         <div className="site-container">
           <div className="our-story-grid">
             <div className="our-story-lead reveal reveal-slide-left">
-              <p className="eyebrow"><span aria-hidden="true" /> 02 / OUR STORY</p>
-              <h2 id="story-title">
-                Born From Grassroots Ambition. <br />
-                Built For The Next Generation.
-              </h2>
+              <p className="eyebrow"><span aria-hidden="true" /> 01 / OUR STORY</p>
+              <h2 id="story-title">Why we started Gentricks</h2>
               <p className="story-intro-text">
-                <strong>GENTRICKS</strong> started with a simple, stubborn observation: raw talent, curious minds, and ambitious builders are everywhere — but the opportunities, communities, and infrastructure to turn that potential into real-world impact are not.
+                We started Gentricks because talent is not the problem. Students have ideas, but they don&apos;t get the right skills, teammates, or opportunities to build them.
               </p>
               <p className="story-detail-text">
-                Too many young developers, designers, creators, and future founders were building in isolation — separated by academic silos, limited access, or opportunities concentrated in distant metros. We created <strong>GENTRICKS</strong> as open ground where people come before profiles, ideas turn into shipped reality, and ambition finds a genuine community.
+                So we built a community where you don&apos;t just attend sessions. You build something, get feedback, and meet other builders doing the same.
+              </p>
+              <p className="story-detail-text">
+                We co-organised AGENTIC X 2.0 at Woxsen University, Hyderabad, on 8-9 Dec 2026. That is the kind of work we want to do across India.
               </p>
             </div>
 
-            <div className="story-cards-col" aria-label="Our core story principles">
+            <div className="story-cards-col" aria-label="Our story highlight">
               <article className="story-timeline-card interactive-card reveal reveal-slide-right reveal-delay-1">
                 <div className="story-card-header">
-                  <span className="story-card-tag"><span aria-hidden="true" /> The Culture</span>
+                  <span className="story-card-tag"><span aria-hidden="true" /> Event</span>
                   <span className="story-card-step">01</span>
                 </div>
-                <h3>Action Over Speculation</h3>
+                <h3>AGENTIC X 2.0</h3>
                 <p>
-                  We prioritize building over passive learning — through hackathons, collaborative projects, real-world challenges, creator initiatives, and hands-on experiences. If you have an idea, you build it here.
+                  We co-organised AGENTIC X 2.0 at Woxsen University, Hyderabad, on 8-9 Dec 2026. That is the kind of work we want to do across India.
                 </p>
               </article>
             </div>
@@ -237,13 +228,52 @@ export function Homepage() {
         </div>
       </section>
 
-      {/* Ecosystem Step Flow - Interactive tabs */}
+      {/* What we do */}
+      <section id="what-we-do" className="what-we-do-section section-space" aria-labelledby="what-we-do-title" ref={setSectionRef(2)}>
+        <div className="site-container">
+          <div className="section-lead reveal reveal-fade-up">
+            <p className="eyebrow"><span aria-hidden="true" /> 02 / WHAT WE DO</p>
+            <h2 id="what-we-do-title">What we do</h2>
+          </div>
+
+          <div className="what-we-do-grid reveal reveal-fade-up reveal-delay-1">
+            <article className="what-we-do-card">
+              <div className="what-we-do-card-top">
+                <Hammer size={22} strokeWidth={1.8} className="what-we-do-icon" aria-hidden="true" />
+                <span className="what-we-do-number">01</span>
+              </div>
+              <h3>Hackathons</h3>
+              <p>Build in a team, ship a demo, get judged on what you made.</p>
+            </article>
+
+            <article className="what-we-do-card">
+              <div className="what-we-do-card-top">
+                <Lightbulb size={22} strokeWidth={1.8} className="what-we-do-icon" aria-hidden="true" />
+                <span className="what-we-do-number">02</span>
+              </div>
+              <h3>Workshops and webinars</h3>
+              <p>Short, practical sessions. Learn by doing, not by watching slides for hours.</p>
+            </article>
+
+            <article className="what-we-do-card">
+              <div className="what-we-do-card-top">
+                <Users size={22} strokeWidth={1.8} className="what-we-do-icon" aria-hidden="true" />
+                <span className="what-we-do-number">03</span>
+              </div>
+              <h3>Community</h3>
+              <p>Find teammates, ask doubts, share your project, get opportunities.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      {/* Skill Sprints */}
       <section id="ecosystem-flow" className="section-space" aria-labelledby="flow-title" ref={setSectionRef(3)}>
         <div className="site-container">
           <div className="section-lead reveal reveal-fade-up">
-            <p className="eyebrow"><span aria-hidden="true" /> 03 / COMMUNITY PATHWAYS</p>
-            <h2 id="flow-title">How Builders Grow With <em>GENTRICKS.</em></h2>
-            <p className="section-copy">A clear progression from learning modern tools to shipping projects, finding teammates, and accessing opportunities.</p>
+            <p className="eyebrow"><span aria-hidden="true" /> 03 / SKILL SPRINTS</p>
+            <h2 id="flow-title">Skill Sprints</h2>
+            <p className="section-copy">Learn one skill at a time. AI tools, building products, preparing for hackathons — small sessions, hands-on work, clear output at the end.</p>
           </div>
 
           <div className="ecosystem-flow-wrapper reveal reveal-fade-up reveal-delay-1">
@@ -319,8 +349,7 @@ export function Homepage() {
       <section id="join" className="join-section" aria-labelledby="join-title" ref={setSectionRef(4)}>
         <div className="site-container join-card">
           <div className="join-card-copy reveal reveal-slide-left">
-            <p className="eyebrow eyebrow-dark"><span aria-hidden="true" /> The next generation is already in motion</p>
-            <h2 id="join-title">Bring your curiosity. <br />Bring your next project.</h2>
+            <h2 id="join-title">Bring an idea. Or bring curiosity. We&apos;ll help you build the rest.</h2>
             <div style={{ marginTop: '24px' }}>
               <p style={{ fontSize: '0.88rem', color: '#3a3a34', margin: '0 0 10px', fontWeight: 500 }}>
                 Want to connect with builders right away?
@@ -377,7 +406,7 @@ export function Homepage() {
                   for community updates, programs, and opportunities.
                 </span>
               </label>
-              <button type="submit" className="button button-dark button-interactive" disabled={joinStatus === 'submitting'}>{joinStatus === 'submitting' ? 'Saving...' : 'Join GENTRICKS'}</button>
+              <button type="submit" className="button button-dark button-interactive" disabled={joinStatus === 'submitting'}>{joinStatus === 'submitting' ? 'Saving...' : 'Join Gentricks'}</button>
               {joinStatus === 'error' && <small className="join-error">We couldn't save your response yet. Please try again.</small>}
             </form>
           )}

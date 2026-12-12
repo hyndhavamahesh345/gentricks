@@ -1,22 +1,22 @@
 # GENTRICKS
 
-> Where the Next Generation Connects, Creates, and Leads.
+> Where Builders Connect, Create & Lead
 
-GENTRICKS is a technology and innovation ecosystem empowering builders, creators, students, and early-stage entrepreneurs across Andhra Pradesh, Telangana, and India through hands-on learning sprints, hackathons, campus chapters, and industry opportunities.
+Gentricks is a student tech community across India. We run hackathons, workshops and webinars where you learn a skill, build a project, and show it to people who can help you grow.
 
 ## Core Focus Areas
 - **Learn**: Hands-on skill sprints, workshops, and builder sessions on AI agents, system architecture, and production engineering.
 - **Build**: Weekend build challenges and hackathons (including AGENTIC X 2.0 at Woxsen University).
-- **Collaborate**: Squad matching and developer communities across Andhra Pradesh, Telangana, and India.
+- **Collaborate**: Squad matching and developer communities across India.
 - **Showcase**: Project demos and engineering feedback from senior builders.
 - **Opportunities**: Starter internships and roles (Developer Role, Gen AI Intern, Design Intern).
 - **Launch & Lead**: Startup mentorship and campus chapter leadership.
 
 ## Identity & Disambiguation
-GENTRICKS (`https://www.gentricks.in/`) is a technology, AI, and student innovation ecosystem based in India (active across Andhra Pradesh, Telangana, and pan-India). It is an educational and builder community platform—unrelated to any gaming or Call of Duty content creators using a similar name.
+GENTRICKS (`https://www.gentricks.in/`) is a student tech community based in India (pan-India). It is an educational and builder community platform—unrelated to any gaming or Call of Duty content creators using a similar name.
 
 ## Geography & Audience
-- **Primary Regions**: Andhra Pradesh, Telangana, and pan-India.
+- **Primary Regions**: Pan-India.
 - **Audience**: Software developers, AI engineers, UI/UX designers, college students, and early founders.
 
 ## Official Links & Contact

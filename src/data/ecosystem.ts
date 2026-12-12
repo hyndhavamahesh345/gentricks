@@ -52,6 +52,18 @@ export const ecosystemData: {
   communities: [],
   events: [
     {
+      id: 'gentricks-online-hackathon',
+      title: 'Gentricks Online Hackathon',
+      startsAt: 'TBD',
+      format: 'online',
+      category: 'hackathon',
+      status: 'upcoming',
+      venue: 'Online · Pan-India',
+      dates: 'Date: To Be Confirmed',
+      link: 'https://hackathon.gentricks.in',
+      description: 'Online pan-India hackathon for students, developers, and entrepreneurs. Team of 1–4 · ₹99 per person.',
+    },
+    {
       id: 'agentic-x-2',
       title: 'AGENTIC X 2.0',
       startsAt: '2026-12-08',

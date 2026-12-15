@@ -3,74 +3,72 @@ import { useEffect, useState } from 'react';
 import { GentricksLogo } from './GentricksLogo';
 
 const navItems = [
-  { label: 'Our Story', href: '#our-story' },
-  { label: 'Ecosystem', href: '#ecosystem' },
+  { label: 'About', href: '#our-story' },
+  { label: 'Tracks', href: '#ecosystem' },
   { label: 'Events', href: '#events' },
-  { label: 'Opportunities', href: '#opportunities' },
+  { label: 'Internships', href: '#opportunities' },
 ];
+
+function currentSection() {
+  const hash = window.location.hash || '#top';
+  return hash.startsWith('#events/') ? '#events' : hash;
+}
 
 export function Header() {
   const [isOpen, setIsOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [activeHash, setActiveHash] = useState(() => window.location.hash || '#top');
+  const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState(currentSection);
 
   useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 12);
+    const onHash = () => {
+      setActive(currentSection());
+      setIsOpen(false);
+    };
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('hashchange', onHash);
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('hashchange', onHash);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   useEffect(() => {
-    const updateActiveHash = () => setActiveHash(window.location.hash || '#top');
-    window.addEventListener('hashchange', updateActiveHash);
-    return () => window.removeEventListener('hashchange', updateActiveHash);
-  }, []);
-
-  const closeMenu = () => setIsOpen(false);
+    if (!isOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen]);
 
   return (
-    <header className={'site-header' + (isScrolled ? ' is-scrolled' : '')}>
-      <div className="site-container header-inner">
-        <a href="#top" className="brand" aria-label="GENTRICKS home" onClick={closeMenu}>
+    <header className={'site-header' + (scrolled ? ' is-scrolled' : '') + (isOpen ? ' menu-open' : '')}>
+      <div className="wrap header-bar">
+        <a href="#top" className="brand" aria-label="Gentricks home">
           <GentricksLogo className="brand-logo" />
         </a>
 
-        <nav id="main-navigation" className={'main-nav' + (isOpen ? ' is-open' : '')} aria-label="Main navigation">
-          <div className="nav-links-list">
-            {navItems.map((item) => (
-              <a key={item.href} href={item.href} onClick={closeMenu} aria-current={activeHash === item.href ? 'page' : undefined}>
-                {item.label}
-              </a>
-            ))}
-          </div>
-          <a href="#join" className="nav-join mobile-nav-join" onClick={closeMenu}>
-            Join Community
-          </a>
+        <nav id="main-nav" className="main-nav" aria-label="Main">
+          {navItems.map((item) => (
+            <a key={item.href} href={item.href} aria-current={active === item.href ? 'page' : undefined}>
+              {item.label}
+            </a>
+          ))}
+          <a href="#join" className="btn btn-primary btn-sm nav-join">Join the community</a>
         </nav>
 
-        <a href="#join" className="nav-join desktop-nav-join" onClick={closeMenu}>
-          Join Community
-        </a>
-
-        <button className="menu-toggle" type="button" aria-label={isOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={isOpen} aria-controls="main-navigation" onClick={() => setIsOpen((open) => !open)}>
+        <button
+          className="menu-toggle"
+          type="button"
+          aria-label={isOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={isOpen}
+          aria-controls="main-nav"
+          onClick={() => setIsOpen((open) => !open)}
+        >
           {isOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
         </button>
-      </div>
-
-      {/* Mobile menu panel - animated */}
-      <div className={`mobile-menu-panel ${isOpen ? 'is-open' : ''}`} aria-hidden={!isOpen}>
-        <div className="site-container mobile-menu-inner">
-          <div className="mobile-menu-links">
-            {navItems.map((item) => (
-              <a key={item.href} href={item.href} onClick={closeMenu} aria-current={activeHash === item.href ? 'page' : undefined}>
-                {item.label}
-              </a>
-            ))}
-          </div>
-          <a href="#join" className="nav-join mobile-nav-join" onClick={closeMenu}>
-            Join Community
-          </a>
-        </div>
       </div>
     </header>
   );

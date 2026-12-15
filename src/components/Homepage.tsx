@@ -1,168 +1,102 @@
-import { Zap, Hammer, Users, Trophy, Rocket, Flag, PenTool, Lightbulb, Mail } from 'lucide-react';
-import { useState, useEffect, useRef } from 'react';
+import { ArrowUpRight, MessagesSquare, Presentation, Trophy } from 'lucide-react';
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { COLLAB_EMAIL, ecosystemData, eventStatus, findEvent, mailto, WHATSAPP_COMMUNITY_URL } from '../data/ecosystem';
+import { trackPointer } from '../lib/motion';
 import { submitCommunityMember } from '../services/firebase';
+import { CountdownDisplay } from './common/CountdownDisplay';
 
-interface EcosystemStep {
+interface PathStep {
   id: string;
   label: string;
-  tag: string;
-  icon: typeof Zap;
   title: string;
   description: string;
   actionLabel: string;
   actionHref: string;
-  isEmail?: boolean;
-  contactNote?: string;
 }
 
-const ecosystemSteps: EcosystemStep[] = [
+const pathSteps: PathStep[] = [
   {
     id: 'learn',
-    label: 'LEARN',
-    tag: 'Skill Sprints',
-    icon: Zap,
-    title: 'Learn by building',
-    description: 'Hands-on learning sprints, sessions, and workshops covering AI tools, product building, and practical engineering.',
-    actionLabel: 'Join Learning Sprints',
+    label: 'Learn',
+    title: 'Learn one skill at a time',
+    description: 'Short, hands-on sessions on AI tools, product building and practical engineering. You leave each one with something that works.',
+    actionLabel: 'Join to get session invites',
     actionHref: '#join',
   },
   {
     id: 'build',
-    label: 'BUILD',
-    tag: 'Hackathons & Sprints',
-    icon: Hammer,
-    title: 'Turn Ideas Into Working Software',
-    description: 'Participate in weekend build challenges and flagship hackathons like AGENTIC X 2.0. Ship functional prototypes with real technical depth.',
-    actionLabel: 'Explore Hackathons & Events',
+    label: 'Build',
+    title: 'Build it in a day',
+    description: 'Hackathons and build sprints where you turn an idea into a working prototype, alone or with a team.',
+    actionLabel: 'See upcoming events',
     actionHref: '#events',
   },
   {
     id: 'collaborate',
-    label: 'COLLABORATE',
-    tag: 'Community & Squads',
-    icon: Users,
-    title: 'Find Your Co-Builders & Team',
-    description: 'Connect with fellow developers, UI designers, and creators across India. Form squads for hackathons and open-source builds.',
-    actionLabel: 'Join WhatsApp Community',
-    actionHref: 'https://chat.whatsapp.com/F6F4Z2NukhG52S7xP9on9J',
+    label: 'Team up',
+    title: 'Find people to build with',
+    description: 'Meet developers, designers and creators from colleges across India, and form a team for your next build.',
+    actionLabel: 'Join the WhatsApp community',
+    actionHref: WHATSAPP_COMMUNITY_URL,
   },
   {
     id: 'showcase',
-    label: 'SHOWCASE',
-    tag: 'Project Showcase',
-    icon: Trophy,
-    title: 'Share Your Project With The Community',
-    description: 'Built something exciting? Showcase your project or demo to the community, receive feedback from experienced engineers, and build proof of work.',
-    actionLabel: 'Share Your Project',
-    actionHref: 'mailto:collab@gentricks.in?subject=Project%20Showcase%20Submission&body=Hi%20GENTRICKS%20Team%2C%0A%0AI%20would%20like%20to%20showcase%20my%20project%20at%20GENTRICKS.%0A%0AProject%20Name%3A%0ADemo%20%2F%20Repo%20Link%3A%0ABrief%20Summary%3A%0ABuilders%20%2F%20Team%3A%0A%0AThank%20you!',
-    isEmail: true,
-    contactNote: 'Have a project to demo? Send details to',
+    label: 'Show',
+    title: 'Show what you made',
+    description: 'Demo your project to the community and get feedback from engineers who have shipped before.',
+    actionLabel: 'Email us your project',
+    actionHref: mailto('Project showcase', 'Hi Gentricks team,\n\nI would like to show my project.\n\nProject name:\nDemo or repo link:\nWhat it does:\nTeam:\n\nThanks!'),
   },
   {
     id: 'opportunities',
-    label: 'OPPORTUNITIES',
-    tag: 'Careers & Roles',
-    icon: Rocket,
-    title: 'Access Real Industry Opportunities',
-    description: 'Get discovered for software engineering internships, startup roles, freelance gigs, and project bounties directly through GENTRICKS network partners.',
-    actionLabel: 'View Open Opportunities',
+    label: 'Get hired',
+    title: 'Get noticed for internships',
+    description: 'Internships and project roles from Gentricks and partner teams, open to people who have built something.',
+    actionLabel: 'See open internships',
     actionHref: '#opportunities',
   },
   {
     id: 'launch',
-    label: 'LAUNCH',
-    tag: 'Prototypes to Products',
-    icon: Flag,
-    title: 'Launch With Us & Scale',
-    description: 'Ready to turn your prototype into an early startup or product? Get mentorship on system architecture, user testing, and early distribution.',
-    actionLabel: 'Launch With Us',
-    actionHref: 'mailto:collab@gentricks.in?subject=Startup%20Launch%20Inquiry&body=Hi%20GENTRICKS%20Team%2C%0A%0AWe%20are%20building%20a%20product%2Fstartup%20and%20looking%20for%20ecosystem%20support%20and%20mentorship.%0A%0AProduct%20Name%3A%0AStage%20(Prototype%20%2F%20MVP%20%2F%20Live)%3A%0AWhat%20we%20need%20help%20with%3A%0A%0AThank%20you!',
-    isEmail: true,
-    contactNote: 'Building an early product or startup? Connect with our team at',
+    label: 'Launch',
+    title: 'Turn the prototype into a product',
+    description: 'Mentorship on architecture, user testing and finding your first users when a project is worth continuing.',
+    actionLabel: 'Email us about your product',
+    actionHref: mailto('Launch support', 'Hi Gentricks team,\n\nWe are building a product and would like support.\n\nProduct name:\nStage (prototype, MVP, live):\nWhat we need help with:\n\nThanks!'),
   },
   {
     id: 'lead',
-    label: 'LEAD',
-    tag: 'Campus Leadership',
-    icon: Users,
-    title: 'Build the Ecosystem In Your Campus',
-    description: 'Start a GENTRICKS chapter at your college, organize local developer meetups, mentor junior builders, and foster grassroots innovation.',
-    actionLabel: 'Lead a Campus Chapter',
-    actionHref: 'mailto:collab@gentricks.in?subject=Campus%20Chapter%20Lead%20Application&body=Hi%20GENTRICKS%20Team%2C%0A%0AI%20am%20interested%20in%20leading%20a%20GENTRICKS%20campus%20chapter%20or%20organizing%20local%20meetups.%0A%0AName%3A%0ACollege%20%2F%20City%3A%0AYear%20%26%20Branch%3A%0AWhy%20I%20want%20to%20lead%3A%0A%0AThank%20you!',
-    isEmail: true,
-    contactNote: 'Want to lead a campus chapter or host meetups? Inquire at',
+    label: 'Lead',
+    title: 'Start a chapter on your campus',
+    description: 'Run meetups at your college, help juniors with their first builds and bring Gentricks events to your city.',
+    actionLabel: 'Apply to lead a chapter',
+    actionHref: mailto('Campus chapter lead', 'Hi Gentricks team,\n\nI would like to lead a Gentricks chapter.\n\nName:\nCollege and city:\nYear and branch:\nWhy I want to lead:\n\nThanks!'),
   },
 ];
 
-const profileCards = [
-  {
-    name: 'Builders',
-    icon: Hammer,
-    who: 'Engineers building web apps, AI systems, and open-source tools.',
-    what: 'Ship functional software, join weekend hackathons, and review code with peers.',
-    get: 'Flagship hackathon entry, squad matching, and direct feedback from senior developers.',
-    cta: 'Start Building',
-    flow: ['LEARN', 'BUILD', 'COLLABORATE', 'SHOWCASE'],
-  },
-  {
-    name: 'Creators',
-    icon: PenTool,
-    who: 'Product designers, UI/UX specialists, and technical storytellers.',
-    what: 'Design production interfaces, publish interactive case studies, and demo creative tech.',
-    get: 'Design sprint challenges, product showcase features, and co-builder squads.',
-    cta: 'Start Creating',
-    flow: ['LEARN', 'CREATE', 'COLLABORATE', 'SHOWCASE'],
-  },
-  {
-    name: 'Students',
-    icon: Lightbulb,
-    who: 'College students and early programmers looking to build real-world proof of work.',
-    what: 'Master production stacks, compete in inter-college hackathons, and publish live repos.',
-    get: 'Skill sprints, campus chapter leadership, and direct recommendations to partner companies.',
-    cta: 'Start Learning',
-    flow: ['LEARN', 'BUILD', 'OPPORTUNITIES', 'LEAD'],
-  },
-  {
-    name: 'Entrepreneurs',
-    icon: Rocket,
-    who: 'Early-stage founders turning hackathon prototypes into active products.',
-    what: 'Validate system architecture, recruit student engineering talent, and run early user trials.',
-    get: 'Technical mentor office hours, prototype demo days, and early launch support.',
-    cta: 'Start Launching',
-    flow: ['OPPORTUNITIES', 'LAUNCH', 'LEAD', 'COLLABORATE'],
-  },
-] as const;
+const emptyForm = { full_name: '', email: '', phone: '', city: '', role: '', interests: '', consent: false };
+
+function setParallax(event: PointerEvent<HTMLElement>) {
+  if (event.pointerType !== 'mouse') return;
+  const rect = event.currentTarget.getBoundingClientRect();
+  const x = (event.clientX - rect.left) / rect.width - 0.5;
+  const y = (event.clientY - rect.top) / rect.height - 0.5;
+  event.currentTarget.style.setProperty('--px', x.toFixed(3));
+  event.currentTarget.style.setProperty('--py', y.toFixed(3));
+}
 
 export function Homepage() {
-  const [joinForm, setJoinForm] = useState({ full_name: '', email: '', phone: '', city: '', role: '', interests: '', consent: false });
+  const [joinForm, setJoinForm] = useState(emptyForm);
   const [joinStatus, setJoinStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [activeStep, setActiveStep] = useState(0);
-  const sectionRefs = useRef<(HTMLElement | null)[]>([]);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  // Scroll reveal observer
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }
-    );
+  const nextEvent = ecosystemData.events.find((event) => eventStatus(event) !== 'past');
+  const pastFlagship = findEvent('agentic-x-2');
+  const step = pathSteps[activeStep];
+  const stepIsExternal = step.actionHref.startsWith('http');
 
-    sectionRefs.current.forEach((el) => {
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, []);
-
-  const setSectionRef = (index: number) => (el: HTMLElement | null): void => {
-    sectionRefs.current[index] = el;
-  };
+  const update = (field: keyof typeof emptyForm) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+    setJoinForm({ ...joinForm, [field]: event.target.value });
 
   const handleJoinSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -175,241 +109,300 @@ export function Homepage() {
     }
   };
 
+  const onTabKey = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const last = pathSteps.length - 1;
+    let next = activeStep;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = activeStep === last ? 0 : activeStep + 1;
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = activeStep === 0 ? last : activeStep - 1;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = last;
+    else return;
+    event.preventDefault();
+    setActiveStep(next);
+    tabRefs.current[next]?.focus();
+  };
+
   return (
     <>
-      <section className="hero" aria-labelledby="hero-title" ref={setSectionRef(0)}>
-        <div className="site-container hero-grid">
-          <div className="hero-copy reveal reveal-fade-up">
-            <p className="eyebrow hero-eyebrow"><span aria-hidden="true" /> Student tech community across India</p>
-            <h1 id="hero-title">Where Builders Connect, Create &amp; Lead</h1>
-            <p className="hero-description reveal reveal-fade-up reveal-delay-1">Gentricks is a student tech community across India. We run hackathons, workshops and webinars where you learn a skill, build a project, and show it to people who can help you grow.</p>
-            <div className="hero-actions reveal reveal-fade-up reveal-delay-2">
-              <a href="#join" className="button button-primary button-interactive">Join the Community</a>
-              <a href="#events" className="button button-secondary button-interactive">See Events</a>
+      {/* Hero */}
+      <section className="hero" aria-labelledby="hero-title" onPointerMove={setParallax}>
+        <div className="hero-media" aria-hidden="true">
+          <img src="/gentricks-signal-v1.png" alt="" width="1536" height="1024" fetchPriority="high" />
+        </div>
+        <svg className="hero-orbit" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <radialGradient id="orbit-dot-glow">
+              <stop offset="0" stopColor="#ffd500" stopOpacity="1" />
+              <stop offset="1" stopColor="#ffd500" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <path id="orbit-path" d="M 140 520 C 380 720, 980 640, 1120 360 C 1230 140, 760 40, 520 170 C 300 290, 380 470, 640 470" fill="none" stroke="url(#orbit-stroke)" />
+          <linearGradient id="orbit-stroke" x1="0" x2="1">
+            <stop offset="0" stopColor="#ffd500" stopOpacity="0" />
+            <stop offset="0.45" stopColor="#ffd500" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#ffd500" stopOpacity="0" />
+          </linearGradient>
+          <g className="orbit-dot">
+            <circle r="26" fill="url(#orbit-dot-glow)" />
+            <circle r="5" fill="#ffd500" />
+            <animateMotion dur="14s" repeatCount="indefinite" rotate="auto">
+              <mpath href="#orbit-path" />
+            </animateMotion>
+          </g>
+        </svg>
+
+        <div className="wrap hero-inner">
+          <div className="hero-copy">
+            <p className="hero-kicker"><span className="live-dot" aria-hidden="true" />A student tech community across India</p>
+            <h1 id="hero-title" className="hero-title">
+              <span className="line"><span>Build something</span></span>
+              <span className="line"><span>real with students</span></span>
+              <span className="line"><span>across India.</span></span>
+            </h1>
+            <p className="hero-lede">
+              Gentricks runs hackathons, workshops and webinars. You learn a skill, build a project, and show it to people who can help you grow.
+            </p>
+            <div className="actions hero-actions">
+              <a href="#join" className="btn btn-primary btn-lg">Join the community</a>
+              <a href="#events" className="btn btn-ghost btn-lg">See events</a>
             </div>
           </div>
-          <figure className="hero-visual hero-image-visual reveal reveal-slide-right reveal-delay-2">
-            <img src="/gentricks-signal-v1.png" alt="GENTRICKS community and builders collaborating." width="1600" height="1067" fetchPriority="high" />
-          </figure>
-        </div>
-      </section>
 
-      {/* 01 / OUR STORY */}
-      <section id="our-story" className="our-story-section section-space" aria-labelledby="story-title" ref={setSectionRef(1)}>
-        <div className="site-container">
-          <div className="our-story-grid">
-            <div className="our-story-lead reveal reveal-slide-left">
-              <p className="eyebrow"><span aria-hidden="true" /> 01 / OUR STORY</p>
-              <h2 id="story-title">Why we started Gentricks</h2>
-              <p className="story-intro-text">
-                We started Gentricks because talent is not the problem. Students have ideas, but they don&apos;t get the right skills, teammates, or opportunities to build them.
-              </p>
-              <p className="story-detail-text">
-                So we built a community where you don&apos;t just attend sessions. You build something, get feedback, and meet other builders doing the same.
-              </p>
-              <p className="story-detail-text">
-                We co-organised AGENTIC X 2.0 at Woxsen University, Hyderabad, on 8-9 Dec 2026. That is the kind of work we want to do across India.
-              </p>
-            </div>
-
-            <div className="story-cards-col" aria-label="Our story highlight">
-              <article className="story-timeline-card interactive-card reveal reveal-slide-right reveal-delay-1">
-                <div className="story-card-header">
-                  <span className="story-card-tag"><span aria-hidden="true" /> Event</span>
-                  <span className="story-card-step">01</span>
-                </div>
-                <h3>AGENTIC X 2.0</h3>
-                <p>
-                  We co-organised AGENTIC X 2.0 at Woxsen University, Hyderabad, on 8-9 Dec 2026. That is the kind of work we want to do across India.
-                </p>
-              </article>
-            </div>
-          </div>
+          {nextEvent && (
+            <a href={`#events/${nextEvent.id}`} className="hero-event glass" onPointerMove={trackPointer}>
+              <span className="hero-event-top">
+                <span className="tag tag-live"><span className="live-dot" aria-hidden="true" />Registrations open</span>
+                <ArrowUpRight size={18} aria-hidden="true" className="hero-event-arrow" />
+              </span>
+              <strong className="hero-event-title">{nextEvent.title}</strong>
+              <span className="hero-event-meta">{nextEvent.dates}, {nextEvent.format === 'online' ? 'online' : nextEvent.venue}</span>
+              <CountdownDisplay target={nextEvent.startsAt} size="sm" />
+            </a>
+          )}
         </div>
+        <div className="hero-fade" aria-hidden="true" />
       </section>
 
       {/* What we do */}
-      <section id="what-we-do" className="what-we-do-section section-space" aria-labelledby="what-we-do-title" ref={setSectionRef(2)}>
-        <div className="site-container">
-          <div className="section-lead reveal reveal-fade-up">
-            <p className="eyebrow"><span aria-hidden="true" /> 02 / WHAT WE DO</p>
-            <h2 id="what-we-do-title">What we do</h2>
-          </div>
+      <section className="section" aria-labelledby="what-title">
+        <div className="wrap">
+          <header className="section-head" data-reveal>
+            <h2 id="what-title" className="section-title">What we do</h2>
+            <p className="section-intro">Three ways in. Most people start with one and end up doing all three.</p>
+          </header>
 
-          <div className="what-we-do-grid reveal reveal-fade-up reveal-delay-1">
-            <article className="what-we-do-card">
-              <div className="what-we-do-card-top">
-                <Hammer size={22} strokeWidth={1.8} className="what-we-do-icon" aria-hidden="true" />
-                <span className="what-we-do-number">01</span>
+          <div className="bento">
+            <article className="bento-card bento-feature spot" onPointerMove={trackPointer} data-reveal>
+              <img src="/images/community-builders-hero.jpg" alt="" className="bento-bg" loading="lazy" />
+              <div className="bento-body">
+                <Trophy size={22} aria-hidden="true" className="bento-icon" />
+                <h3>Hackathons</h3>
+                <p>Build in a team, ship a demo, and get judged on what you actually made.</p>
+                <a href="#events" className="link-arrow">See hackathons <ArrowUpRight size={16} aria-hidden="true" /></a>
               </div>
-              <h3>Hackathons</h3>
-              <p>Build in a team, ship a demo, get judged on what you made.</p>
             </article>
-
-            <article className="what-we-do-card">
-              <div className="what-we-do-card-top">
-                <Lightbulb size={22} strokeWidth={1.8} className="what-we-do-icon" aria-hidden="true" />
-                <span className="what-we-do-number">02</span>
-              </div>
+            <article className="bento-card spot" onPointerMove={trackPointer} data-reveal style={{ '--d': '80ms' } as React.CSSProperties}>
+              <Presentation size={22} aria-hidden="true" className="bento-icon" />
               <h3>Workshops and webinars</h3>
-              <p>Short, practical sessions. Learn by doing, not by watching slides for hours.</p>
+              <p>Short, practical sessions. You learn by doing, not by watching slides for hours.</p>
             </article>
-
-            <article className="what-we-do-card">
-              <div className="what-we-do-card-top">
-                <Users size={22} strokeWidth={1.8} className="what-we-do-icon" aria-hidden="true" />
-                <span className="what-we-do-number">03</span>
-              </div>
+            <article className="bento-card spot" onPointerMove={trackPointer} data-reveal style={{ '--d': '160ms' } as React.CSSProperties}>
+              <MessagesSquare size={22} aria-hidden="true" className="bento-icon" />
               <h3>Community</h3>
-              <p>Find teammates, ask doubts, share your project, get opportunities.</p>
+              <p>Find teammates, ask questions, share your project and hear about opportunities first.</p>
+              <a href={WHATSAPP_COMMUNITY_URL} target="_blank" rel="noreferrer" className="link-arrow">Join on WhatsApp <ArrowUpRight size={16} aria-hidden="true" /></a>
             </article>
           </div>
         </div>
       </section>
 
-      {/* Skill Sprints */}
-      <section id="ecosystem-flow" className="section-space" aria-labelledby="flow-title" ref={setSectionRef(3)}>
-        <div className="site-container">
-          <div className="section-lead reveal reveal-fade-up">
-            <p className="eyebrow"><span aria-hidden="true" /> 03 / SKILL SPRINTS</p>
-            <h2 id="flow-title">Skill Sprints</h2>
-            <p className="section-copy">Learn one skill at a time. AI tools, building products, preparing for hackathons — small sessions, hands-on work, clear output at the end.</p>
-          </div>
+      {/* Featured event */}
+      {nextEvent && (
+        <section className="section featured" aria-labelledby="featured-title">
+          <div className="wrap">
+            <div className="featured-panel spot" onPointerMove={trackPointer} data-reveal>
+              <div className="featured-main">
+                <p className="tag tag-live"><span className="live-dot" aria-hidden="true" />Next hackathon</p>
+                <h2 id="featured-title" className="featured-title">{nextEvent.title}</h2>
+                <p className="featured-lede">{nextEvent.tagline}</p>
+                <CountdownDisplay target={nextEvent.startsAt} size="lg" />
+                <dl className="facts">
+                  <div><dt>Date</dt><dd>{nextEvent.dates}</dd></div>
+                  <div><dt>Where</dt><dd>Online</dd></div>
+                  <div><dt>Teams</dt><dd>{nextEvent.teamSize}</dd></div>
+                  <div><dt>Entry</dt><dd>{nextEvent.fee}</dd></div>
+                </dl>
+                <div className="actions">
+                  <a href={nextEvent.link} target="_blank" rel="noreferrer" className="btn btn-primary">Register your team</a>
+                  <a href={`#events/${nextEvent.id}`} className="btn btn-ghost">Tracks, prizes and rules</a>
+                </div>
+              </div>
 
-          <div className="ecosystem-flow-wrapper reveal reveal-fade-up reveal-delay-1">
-            <div className="flow-steps" role="tablist" aria-label="Ecosystem journey steps">
-              {ecosystemSteps.map((step, index) => (
+              {nextEvent.prizes && (
+                <ol className="featured-prizes" aria-label="Prizes">
+                  {nextEvent.prizes.map((prize) => (
+                    <li key={prize.place}>
+                      <span className="prize-place">{prize.place}</span>
+                      <span>
+                        <strong>{prize.title}</strong>
+                        <small>{prize.copy}</small>
+                      </span>
+                    </li>
+                  ))}
+                  {nextEvent.partners?.[0] && (
+                    <li className="featured-sponsors">
+                      <span>{nextEvent.partners[0].label}</span>
+                      <strong>{nextEvent.partners[0].names.join(' and ')}</strong>
+                    </li>
+                  )}
+                </ol>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Path */}
+      <section className="section" aria-labelledby="path-title">
+        <div className="wrap">
+          <header className="section-head" data-reveal>
+            <h2 id="path-title" className="section-title">Where you can go from here</h2>
+            <p className="section-intro">Most people start by learning and building. Pick any step to see what it involves.</p>
+          </header>
+
+          <div className="path" data-reveal style={{ '--progress': activeStep / (pathSteps.length - 1) } as React.CSSProperties}>
+            <div className="path-steps" role="tablist" aria-label="Steps in the Gentricks path">
+              <div className="path-rail" aria-hidden="true"><span /></div>
+              {pathSteps.map((item, index) => (
                 <button
-                  key={step.id}
+                  key={item.id}
+                  ref={(el) => { tabRefs.current[index] = el; }}
                   role="tab"
+                  type="button"
+                  id={`path-tab-${item.id}`}
                   aria-selected={activeStep === index}
-                  aria-controls={`flow-panel-${step.id}`}
-                  id={`flow-tab-${step.id}`}
-                  className={`flow-step ${activeStep === index ? 'is-active' : ''}`}
+                  aria-controls="path-panel"
+                  tabIndex={activeStep === index ? 0 : -1}
+                  className={'path-step' + (index <= activeStep ? ' is-reached' : '') + (index === activeStep ? ' is-active' : '')}
                   onClick={() => setActiveStep(index)}
-                  onMouseEnter={() => setActiveStep(index)}
+                  onKeyDown={onTabKey}
                 >
-                  <span className="flow-step-icon">
-                    <step.icon size={18} strokeWidth={2} aria-hidden="true" />
-                  </span>
-                  <span className="flow-step-label">{step.label}</span>
+                  <span className="path-dot" aria-hidden="true">{index + 1}</span>
+                  <span className="path-label">{item.label}</span>
                 </button>
               ))}
             </div>
+          </div>
 
-            <div className="flow-panels" role="tabpanel" aria-labelledby={`flow-tab-${ecosystemSteps[activeStep].id}`}>
-              <div id={`flow-panel-${ecosystemSteps[activeStep].id}`} className="flow-panel reveal reveal-fade-up">
-                <span style={{
-                  fontFamily: 'var(--mono)',
-                  fontSize: '0.72rem',
-                  color: 'var(--yellow)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.08em',
-                  fontWeight: 600,
-                  display: 'inline-block',
-                  marginBottom: '10px'
-                }}>
-                  {ecosystemSteps[activeStep].tag}
-                </span>
-                <h3 style={{ fontSize: 'clamp(1.4rem, 2.5vw, 1.85rem)', marginBottom: '12px', color: 'var(--paper)' }}>
-                  {ecosystemSteps[activeStep].title}
-                </h3>
-                <p style={{ maxWidth: '680px', margin: '0 auto 24px', color: 'var(--muted)', fontSize: '0.98rem', lineHeight: 1.65 }}>
-                  {ecosystemSteps[activeStep].description}
-                </p>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
-                  <a
-                    href={ecosystemSteps[activeStep].actionHref}
-                    target={ecosystemSteps[activeStep].actionHref.startsWith('http') ? '_blank' : undefined}
-                    rel={ecosystemSteps[activeStep].actionHref.startsWith('http') ? 'noopener noreferrer' : undefined}
-                    className="button button-primary button-interactive"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
-                  >
-                    {ecosystemSteps[activeStep].isEmail && <Mail size={16} aria-hidden="true" />}
-                    <span>{ecosystemSteps[activeStep].actionLabel}</span>
-                  </a>
-                  {ecosystemSteps[activeStep].contactNote && (
-                    <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--muted)', textAlign: 'center' }}>
-                      {ecosystemSteps[activeStep].contactNote}{' '}
-                      <a
-                        href="mailto:collab@gentricks.in"
-                        style={{ color: 'var(--yellow)', textDecoration: 'underline', fontWeight: 600 }}
-                      >
-                        collab@gentricks.in
-                      </a>
-                    </p>
-                  )}
-                </div>
-              </div>
+          <div id="path-panel" role="tabpanel" aria-labelledby={`path-tab-${step.id}`} className="path-panel glass" key={step.id}>
+            <div>
+              <span className="path-count">Step {activeStep + 1} of {pathSteps.length}</span>
+              <h3>{step.title}</h3>
+              <p>{step.description}</p>
             </div>
+            <a
+              href={step.actionHref}
+              target={stepIsExternal ? '_blank' : undefined}
+              rel={stepIsExternal ? 'noreferrer' : undefined}
+              className="btn btn-primary"
+            >
+              {step.actionLabel}
+            </a>
           </div>
         </div>
       </section>
 
-      <section id="join" className="join-section" aria-labelledby="join-title" ref={setSectionRef(4)}>
-        <div className="site-container join-card">
-          <div className="join-card-copy reveal reveal-slide-left">
-            <h2 id="join-title">Bring an idea. Or bring curiosity. We&apos;ll help you build the rest.</h2>
-            <div style={{ marginTop: '24px' }}>
-              <p style={{ fontSize: '0.88rem', color: '#3a3a34', margin: '0 0 10px', fontWeight: 500 }}>
-                Want to connect with builders right away?
-              </p>
-              <a
-                href="https://chat.whatsapp.com/F6F4Z2NukhG52S7xP9on9J"
-                target="_blank"
-                rel="noreferrer"
-                className="button button-dark button-interactive"
-                style={{ display: 'inline-flex', alignItems: 'center', fontSize: '0.86rem' }}
-              >
-                Join WhatsApp Community
-              </a>
-            </div>
+      {/* Story */}
+      <section id="our-story" className="section story-section" aria-labelledby="story-title">
+        <div className="wrap story-grid">
+          <div className="story-copy" data-reveal>
+            <h2 id="story-title" className="section-title">Why we started</h2>
+            <p className="story-lead">
+              Talent isn&apos;t the problem. Students have ideas, but not always the skills, teammates or opportunities to build them.
+            </p>
+            <p>
+              So we built a community where you don&apos;t just attend sessions. You build something, get feedback, and meet other people doing the same.
+            </p>
           </div>
-          {joinStatus === 'success' ? (
-            <div className="join-success reveal reveal-fade-up" role="status">
-              <strong>You're on the list.</strong>
-              <span>We'll keep you close to what comes next.</span>
-              <div style={{ marginTop: '20px' }}>
-                <a
-                  href="https://chat.whatsapp.com/F6F4Z2NukhG52S7xP9on9J"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="button button-dark"
-                  style={{ display: 'inline-flex', alignItems: 'center' }}
-                >
-                  Join WhatsApp Community
-                </a>
-              </div>
-            </div>
-          ) : (
-            <form className="join-form reveal reveal-slide-right" onSubmit={handleJoinSubmit}>
-              <div className="join-form-grid">
-                <label><span>Full name</span><input required value={joinForm.full_name} onChange={(event) => setJoinForm({ ...joinForm, full_name: event.target.value })} /></label>
-                <label><span>Email</span><input required type="email" value={joinForm.email} onChange={(event) => setJoinForm({ ...joinForm, email: event.target.value })} /></label>
-                <label><span>Phone number</span><input required type="tel" placeholder="+91 ..." value={joinForm.phone} onChange={(event) => setJoinForm({ ...joinForm, phone: event.target.value })} /></label>
-                <label><span>City</span><input required value={joinForm.city} onChange={(event) => setJoinForm({ ...joinForm, city: event.target.value })} /></label>
-                <label><span>I am a</span><select required value={joinForm.role} onChange={(event) => setJoinForm({ ...joinForm, role: event.target.value })}><option value="">Choose one</option><option>Builder</option><option>Creator</option><option>Student</option><option>Entrepreneur</option></select></label>
-                <label><span>Interested in</span><select required value={joinForm.interests} onChange={(event) => setJoinForm({ ...joinForm, interests: event.target.value })}><option value="">Choose an area</option><option>Events and workshops</option><option>Hackathons and projects</option><option>Opportunities</option><option>Startup ecosystem</option></select></label>
-              </div>
-              <label className="join-consent">
-                <input
-                  required
-                  type="checkbox"
-                  checked={joinForm.consent}
-                  onChange={(event) => setJoinForm({ ...joinForm, consent: event.target.checked })}
-                />
-                <span>
-                  I consent to GENTRICKS processing my personal data in accordance with the{' '}
-                  <a href="#privacy-policy" className="consent-link">
-                    Privacy Policy
-                  </a>{' '}
-                  for community updates, programs, and opportunities.
-                </span>
-              </label>
-              <button type="submit" className="button button-dark button-interactive" disabled={joinStatus === 'submitting'}>{joinStatus === 'submitting' ? 'Saving...' : 'Join Gentricks'}</button>
-              {joinStatus === 'error' && <small className="join-error">We couldn't save your response yet. Please try again.</small>}
-            </form>
+
+          {pastFlagship && (
+            <a href={`#events/${pastFlagship.id}`} className="recap spot" onPointerMove={trackPointer} data-reveal style={{ '--d': '120ms' } as React.CSSProperties}>
+              <span className="recap-top">
+                <span className="tag">Co-organised by Gentricks</span>
+                <ArrowUpRight size={18} aria-hidden="true" />
+              </span>
+              <strong className="recap-title">{pastFlagship.title}</strong>
+              <span className="recap-copy">{pastFlagship.tagline}</span>
+              <span className="recap-stats">
+                <span><strong>3</strong><small>tracks: agentic AI, robotics and Graphify</small></span>
+                <span><strong>9 Dec</strong><small>final round, 2026</small></span>
+                <span><strong>Woxsen</strong><small>University, Hyderabad</small></span>
+              </span>
+            </a>
           )}
+        </div>
+      </section>
+
+      {/* Join */}
+      <section id="join" className="section join" aria-labelledby="join-title">
+        <div className="join-glow" aria-hidden="true" />
+        <div className="wrap join-grid">
+          <div className="join-copy" data-reveal>
+            <h2 id="join-title" className="section-title section-title-lg">Bring an idea, or just curiosity.</h2>
+            <p>Tell us a little about you and we&apos;ll send you events, sessions and openings that fit.</p>
+            <p className="join-alt">
+              Prefer chat? <a href={WHATSAPP_COMMUNITY_URL} target="_blank" rel="noreferrer">Join the WhatsApp community</a>
+            </p>
+          </div>
+
+          <div className="join-panel glass" data-reveal style={{ '--d': '100ms' } as React.CSSProperties}>
+            {joinStatus === 'success' ? (
+              <div className="join-done" role="status">
+                <span className="join-done-mark" aria-hidden="true" />
+                <h3>You&apos;re in.</h3>
+                <p>We&apos;ll email you when the next event or session opens. Meanwhile, say hello in the WhatsApp community.</p>
+                <a href={WHATSAPP_COMMUNITY_URL} target="_blank" rel="noreferrer" className="btn btn-primary">Open WhatsApp community</a>
+              </div>
+            ) : (
+              <form className="join-form" onSubmit={handleJoinSubmit}>
+                <label className="field"><span>Full name</span><input required autoComplete="name" value={joinForm.full_name} onChange={update('full_name')} /></label>
+                <label className="field"><span>Email</span><input required type="email" autoComplete="email" value={joinForm.email} onChange={update('email')} /></label>
+                <label className="field"><span>Phone</span><input required type="tel" autoComplete="tel" placeholder="+91" value={joinForm.phone} onChange={update('phone')} /></label>
+                <label className="field"><span>City</span><input required autoComplete="address-level2" value={joinForm.city} onChange={update('city')} /></label>
+                <label className="field">
+                  <span>I am a</span>
+                  <select required value={joinForm.role} onChange={update('role')}>
+                    <option value="">Choose one</option>
+                    <option>Builder</option><option>Creator</option><option>Student</option><option>Entrepreneur</option>
+                  </select>
+                </label>
+                <label className="field">
+                  <span>Most interested in</span>
+                  <select required value={joinForm.interests} onChange={update('interests')}>
+                    <option value="">Choose one</option>
+                    <option>Events and workshops</option><option>Hackathons and projects</option><option>Internships</option><option>Starting up</option>
+                  </select>
+                </label>
+                <label className="consent">
+                  <input required type="checkbox" checked={joinForm.consent} onChange={(event) => setJoinForm({ ...joinForm, consent: event.target.checked })} />
+                  <span>
+                    I agree to Gentricks using these details to send me community updates, events and opportunities, as described in the{' '}
+                    <a href="#privacy-policy">privacy policy</a>.
+                  </span>
+                </label>
+                <div className="form-foot">
+                  <button type="submit" className="btn btn-primary btn-lg" disabled={joinStatus === 'submitting'}>
+                    {joinStatus === 'submitting' ? 'Joining…' : 'Join the community'}
+                  </button>
+                  {joinStatus === 'error' && (
+                    <p className="form-error" role="alert">
+                      Your details weren&apos;t saved. Check your connection and try again, or email {COLLAB_EMAIL}.
+                    </p>
+                  )}
+                </div>
+              </form>
+            )}
+          </div>
         </div>
       </section>
     </>

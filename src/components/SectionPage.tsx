@@ -1,433 +1,266 @@
-import { Building2, Calendar, Clock, Code2, Layers3, Lightbulb, Mail, MapPin, Plus, Rocket, Trophy, Users } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { buildWhatsAppApplyUrl, type EventRecord, ecosystemData, ecosystemPeople } from '../data/ecosystem';
+import { ArrowUpRight, Trophy } from 'lucide-react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  ADD_EVENT_MAILTO,
+  buildWhatsAppApplyUrl,
+  COLLAB_EMAIL,
+  ecosystemData,
+  eventStatus,
+  mailto,
+  tracks,
+  WHATSAPP_COMMUNITY_URL,
+  type EventRecord,
+} from '../data/ecosystem';
+import { trackPointer } from '../lib/motion';
 import { getEvents } from '../services/firebase';
-import { EcosystemVisual } from './EcosystemVisual';
+import { CountdownDisplay } from './common/CountdownDisplay';
 
 export type SectionPageName = 'ecosystem' | 'events' | 'opportunities';
 
-const whatWeDoOfferings = [
-  {
-    icon: Lightbulb,
-    title: 'Learning & Innovation',
-    description: 'Workshops, challenges, projects and hands-on technology experiences.',
-  },
-  {
-    icon: Building2,
-    title: 'Campus & Community',
-    description: 'Campus chapters, student communities and institutional collaborations.',
-  },
-  {
-    icon: Trophy,
-    title: 'Opportunities',
-    description: 'Internships, careers, competitions, mentorship and networking.',
-  },
-];
-
-function PageHero({ label, title, copy }: { label: string; title: string; copy: string }) {
-  return <section className="page-hero"><div className="site-container"><p className="eyebrow hero-eyebrow"><span aria-hidden="true" /> {label}</p><h1>{title}</h1><p>{copy}</p></div></section>;
-}
-
-function SectionLead({ eyebrow, title, copy }: { eyebrow: string; title: string; copy?: string }) {
-  return <div className="section-lead"><p className="eyebrow"><span aria-hidden="true" /> {eyebrow}</p><h2>{title}</h2>{copy && <p className="section-copy">{copy}</p>}</div>;
+function PageHead({ title, copy, children }: { title: string; copy: string; children?: React.ReactNode }) {
+  return (
+    <section className="page-head">
+      <div className="page-head-glow" aria-hidden="true" />
+      <div className="wrap">
+        <h1 className="page-title">{title}</h1>
+        <p className="page-lede">{copy}</p>
+        {children}
+      </div>
+    </section>
+  );
 }
 
 export function SectionPage({ page }: { page: SectionPageName }) {
-  if (page === 'ecosystem') return <EcosystemPage />;
   if (page === 'events') return <EventsPage />;
   if (page === 'opportunities') return <OpportunitiesPage />;
-  return <EcosystemPage />;
+  return <TracksPage />;
 }
 
-function EcosystemPage() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [activeName, activeDescription] = ecosystemPeople[activeIndex];
+function TracksPage() {
+  const [active, setActive] = useState(0);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const track = tracks[active];
 
-  return <><PageHero label="Developer Pathways" title="Choose Your Track" copy="Whether you write code, design interfaces, or build early startups, find your place in the ecosystem." /><section className="ecosystem section-space"><div className="site-container ecosystem-layout"><div className="people-list">{ecosystemPeople.map(([name, description], index) => <button className={'person-row person-' + index + (index === activeIndex ? ' is-active' : '')} key={name} type="button" onMouseEnter={() => setActiveIndex(index)} onFocus={() => setActiveIndex(index)} onClick={() => setActiveIndex(index)}><span className="person-number">0{index + 1}</span><span className="person-copy"><strong>{name}</strong><small>{description}</small></span></button>)}</div><div className="ecosystem-feature"><EcosystemVisual kind={activeName} /><p className="ecosystem-feature-copy">{activeDescription}</p></div></div></section></>;
+  const onKey = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const last = tracks.length - 1;
+    let next = active;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') next = active === last ? 0 : active + 1;
+    else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') next = active === 0 ? last : active - 1;
+    else return;
+    event.preventDefault();
+    setActive(next);
+    tabRefs.current[next]?.focus();
+  };
+
+  return (
+    <>
+      <PageHead title="Pick your track" copy="Whether you write code, design interfaces or want to start something, there's a way in." />
+      <section className="section section-tight">
+        <div className="wrap tracks" data-reveal>
+          <div className="track-list" role="tablist" aria-label="Tracks" aria-orientation="vertical">
+            {tracks.map((item, index) => (
+              <button
+                key={item.name}
+                ref={(el) => { tabRefs.current[index] = el; }}
+                type="button"
+                role="tab"
+                id={`track-tab-${index}`}
+                aria-selected={index === active}
+                aria-controls="track-panel"
+                tabIndex={index === active ? 0 : -1}
+                className={'track-tab' + (index === active ? ' is-active' : '')}
+                onClick={() => setActive(index)}
+                onKeyDown={onKey}
+              >
+                <strong>{item.name}</strong>
+                <span>{item.summary}</span>
+              </button>
+            ))}
+          </div>
+
+          <div id="track-panel" role="tabpanel" aria-labelledby={`track-tab-${active}`} className="track-panel" key={track.name}>
+            <div className="track-photo">
+              <img src={track.photo} alt={track.photoAlt} width="1200" height="800" decoding="async" />
+              <span className="track-photo-name">{track.name}</span>
+            </div>
+            <dl className="track-detail">
+              <div><dt>Who it&apos;s for</dt><dd>{track.who}</dd></div>
+              <div><dt>What you do</dt><dd>{track.what}</dd></div>
+              <div><dt>What you get</dt><dd>{track.get}</dd></div>
+            </dl>
+            <div className="actions">
+              <a href="#join" className="btn btn-primary">Join as one of the {track.name.toLowerCase()}</a>
+              <a href={WHATSAPP_COMMUNITY_URL} target="_blank" rel="noreferrer" className="btn btn-ghost">WhatsApp community</a>
+            </div>
+            <p className="credit">Photo: Pexels</p>
+          </div>
+        </div>
+      </section>
+    </>
+  );
 }
+
+type Filter = 'all' | 'hackathon' | 'workshop' | 'meetup';
+const filterLabels: Record<Filter, string> = { all: 'All', hackathon: 'Hackathons', workshop: 'Workshops', meetup: 'Meetups' };
+const formatLabels: Record<EventRecord['format'], string> = { 'in-person': 'In person', online: 'Online', hybrid: 'Hybrid' };
 
 function EventsPage() {
   const [eventsList, setEventsList] = useState<EventRecord[]>(ecosystemData.events);
-  const [filter, setFilter] = useState<'all' | 'hackathon' | 'workshop' | 'meetup'>('all');
+  const [filter, setFilter] = useState<Filter>('all');
 
   useEffect(() => {
     let isMounted = true;
     getEvents().then((remoteEvents) => {
-      if (isMounted && remoteEvents && remoteEvents.length > 0) {
-        setEventsList(remoteEvents as EventRecord[]);
-      }
+      if (isMounted && remoteEvents.length > 0) setEventsList(remoteEvents as EventRecord[]);
     });
     return () => {
       isMounted = false;
     };
   }, []);
 
-  const filteredEvents = eventsList.filter((ev) => {
-    if (filter === 'all') return true;
-    return ev.category === filter;
-  });
+  const visible = eventsList.filter((event) => filter === 'all' || event.category === filter);
+  const upcoming = visible.filter((event) => eventStatus(event) !== 'past');
+  const past = visible.filter((event) => eventStatus(event) === 'past');
 
   return (
-    <div className="programs-view">
-      <PageHero
-        label="Hackathons & Sprints"
-        title="Build, Ship, and Compete"
-        copy="Flagship hackathons, live code sprints, and builder meetups across India. Hosting an event? Send details to collab@gentricks.in."
-      />
+    <>
+      <PageHead title="Events" copy="Hackathons, workshops and meetups, online and across India.">
+        <div className="filters" role="group" aria-label="Filter events">
+          {(Object.keys(filterLabels) as Filter[]).map((key) => (
+            <button key={key} type="button" className="chip-btn" aria-pressed={filter === key} onClick={() => setFilter(key)}>
+              {filterLabels[key]}
+            </button>
+          ))}
+        </div>
+      </PageHead>
 
-      {/* 1. Live Events Section */}
-      <section className="events-live-section section-space" style={{ paddingTop: '50px' }}>
-        <div className="site-container">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '20px', marginBottom: '32px' }}>
+      <section className="section section-tight">
+        <div className="wrap">
+          <h2 className="list-heading">Coming up</h2>
+          {upcoming.length > 0 ? (
+            <div className="event-list">{upcoming.map((event) => <EventCard key={event.id} event={event} />)}</div>
+          ) : (
+            <p className="empty">Nothing scheduled in this category yet. Join the community to hear first when something opens.</p>
+          )}
+
+          {past.length > 0 && (
+            <>
+              <h2 className="list-heading">Past</h2>
+              <div className="event-list">{past.map((event) => <EventCard key={event.id} event={event} />)}</div>
+            </>
+          )}
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <div className="cta-panel glass" data-reveal>
             <div>
-              <p className="eyebrow"><span aria-hidden="true" /> Live & Upcoming</p>
-              <h2 style={{ fontSize: 'clamp(1.75rem, 3.2vw, 2.6rem)', margin: '6px 0 0', letterSpacing: '-0.03em' }}>
-                Explore Events
-              </h2>
+              <h2>Running an event?</h2>
+              <p>If you&apos;re hosting a hackathon, workshop or meetup for students, send us the details. We&apos;ll list it here and share it with the community.</p>
             </div>
-
-            {/* Actions: Filter Pills & Add Event Direct Email */}
-            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                {(['all', 'hackathon', 'workshop', 'meetup'] as const).map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setFilter(cat)}
-                    style={{
-                      padding: '8px 16px',
-                      fontFamily: 'var(--mono)',
-                      fontSize: '0.72rem',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.05em',
-                      background: filter === cat ? 'var(--yellow)' : 'rgba(255, 255, 255, 0.04)',
-                      color: filter === cat ? '#000' : 'var(--paper)',
-                      border: '1px solid ' + (filter === cat ? 'var(--yellow)' : 'var(--line)'),
-                      borderRadius: '4px',
-                      cursor: 'pointer',
-                      fontWeight: 700,
-                      transition: 'all 160ms ease',
-                    }}
-                  >
-                    {cat === 'all' ? 'All Events' : cat + 's'}
-                  </button>
-                ))}
-              </div>
-
-              <a
-                href="mailto:collab@gentricks.in?subject=Add%20an%20Event%20to%20GENTRICKS&body=Hi%20GENTRICKS%20Team%2C%0A%0AWe%20would%20like%20to%20add%20our%20event%20to%20the%20GENTRICKS%20Events%20board.%0A%0AEvent%20Title%3A%20%0AEvent%20Dates%20%26%20Time%3A%20%0AVenue%20%2F%20Format%20(In-person%20%2F%20Online%20%2F%20Hybrid)%3A%20%0ARegistration%20%2F%20Event%20Link%3A%20%0AOrganization%20%2F%20Community%3A%20%0ABrief%20Description%3A%20%0A%0AThank%20you!"
-                className="button button-primary"
-                style={{ padding: '8px 16px', fontSize: '0.72rem', gap: '6px' }}
-                title="Email collab@gentricks.in to add your event"
-              >
-                <Plus size={14} aria-hidden="true" /> Add Your Event
-              </a>
+            <div className="actions">
+              <a href={ADD_EVENT_MAILTO} className="btn btn-primary">Email us your event</a>
+              <a href={mailto('Partnering with Gentricks')} className="btn btn-ghost">Partner or sponsor</a>
             </div>
-          </div>
-
-          {/* Events Grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '24px', marginBottom: '56px' }}>
-            {filteredEvents.map((event) => (
-              <article
-                key={event.id}
-                style={{
-                  background: 'rgba(255, 255, 255, 0.02)',
-                  border: '1px solid var(--line)',
-                  borderRadius: '10px',
-                  padding: '28px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  transition: 'border-color 200ms ease, transform 200ms ease',
-                }}
-              >
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginBottom: '16px' }}>
-                    <span
-                      style={{
-                        fontFamily: 'var(--mono)',
-                        fontSize: '0.68rem',
-                        padding: '4px 9px',
-                        background: event.status === 'past' ? 'rgba(255, 255, 255, 0.08)' : 'var(--yellow)',
-                        color: event.status === 'past' ? 'var(--muted)' : '#000',
-                        fontWeight: 700,
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.05em',
-                        borderRadius: '3px',
-                      }}
-                    >
-                      {event.category || 'Event'} · {event.status === 'past' ? 'Completed' : event.format}
-                    </span>
-                    {event.dates && (
-                      <span style={{ fontFamily: 'var(--mono)', fontSize: '0.8rem', color: 'var(--yellow)', fontWeight: 600 }}>
-                        {event.dates}
-                      </span>
-                    )}
-                  </div>
-
-                  <h3 style={{ fontSize: '1.4rem', fontWeight: 700, margin: '0 0 10px', color: 'var(--paper)' }}>
-                    {event.title}
-                  </h3>
-
-                  {event.description && (
-                    <p style={{ color: 'var(--muted)', fontSize: '0.92rem', lineHeight: 1.6, margin: '0 0 18px' }}>
-                      {event.description}
-                    </p>
-                  )}
-
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '9px', marginBottom: '22px', fontSize: '0.85rem', color: '#b0b0a8' }}>
-                    {event.venue && (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <MapPin size={15} style={{ color: 'var(--yellow)', flexShrink: 0 }} aria-hidden="true" />
-                        <span>{event.venue}</span>
-                      </div>
-                    )}
-                    {event.dates && (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <Calendar size={15} style={{ color: 'var(--yellow)', flexShrink: 0 }} aria-hidden="true" />
-                        <span>Dates: {event.dates}</span>
-                      </div>
-                    )}
-                    {event.status !== 'past' && event.round1Deadline && (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <Clock size={15} style={{ color: 'var(--yellow)', flexShrink: 0 }} aria-hidden="true" />
-                        <span>Round 1: {event.round1Deadline} {event.shortlistDate ? `· Shortlist: ${event.shortlistDate}` : ''}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div style={{ paddingTop: '18px', borderTop: '1px solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-                  {event.status === 'past' ? (
-                    <span
-                      className="button button-secondary"
-                      style={{ flex: 1, justifyContent: 'center', opacity: 0.65, cursor: 'default' }}
-                      aria-disabled="true"
-                    >
-                      Completed
-                    </span>
-                  ) : (
-                    <a
-                      href={event.link || '#join'}
-                      target={event.link ? '_blank' : undefined}
-                      rel={event.link ? 'noreferrer' : undefined}
-                      className="button button-primary"
-                      style={{ flex: 1, justifyContent: 'center' }}
-                    >
-                      Register Now
-                    </a>
-                  )}
-                  <a
-                    href="mailto:collab@gentricks.in?subject=Event%20Inquiry%20-%20"
-                    className="button button-ghost"
-                    style={{ padding: '0 14px' }}
-                    title="Inquire or Sponsor"
-                  >
-                    Inquire
-                  </a>
-                </div>
-              </article>
-            ))}
-
-            {/* Host with GENTRICKS Callout */}
-            <article
-              style={{
-                background: 'linear-gradient(145deg, rgba(255, 222, 0, 0.08), rgba(0, 0, 0, 0.4))',
-                border: '1px dashed rgba(255, 222, 0, 0.4)',
-                borderRadius: '10px',
-                padding: '28px',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-              }}
-            >
-              <div>
-                <span
-                  style={{
-                    fontFamily: 'var(--mono)',
-                    fontSize: '0.68rem',
-                    padding: '4px 9px',
-                    background: 'rgba(255, 255, 255, 0.08)',
-                    color: 'var(--yellow)',
-                    fontWeight: 700,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.05em',
-                    borderRadius: '3px',
-                    display: 'inline-block',
-                    marginBottom: '16px',
-                  }}
-                >
-                  Add Your Event · Co-Host
-                </span>
-                <h3 style={{ fontSize: '1.35rem', fontWeight: 700, margin: '0 0 10px', color: 'var(--paper)' }}>
-                  Want to Add an Event Here?
-                </h3>
-                <p style={{ color: 'var(--muted)', fontSize: '0.92rem', lineHeight: 1.6, margin: '0 0 18px' }}>
-                  Are you hosting a hackathon, workshop, or tech meetup? Send your event details directly to our team at <strong>collab@gentricks.in</strong> to feature your event on GENTRICKS.
-                </p>
-              </div>
-
-              <div style={{ paddingTop: '18px', borderTop: '1px solid var(--line)' }}>
-                <a
-                  href="mailto:collab@gentricks.in?subject=Add%20an%20Event%20to%20GENTRICKS&body=Hi%20GENTRICKS%20Team%2C%0A%0AWe%20would%20like%20to%20add%20our%20event%20to%20the%20GENTRICKS%20Events%20board.%0A%0AEvent%20Title%3A%20%0AEvent%20Dates%20%26%20Time%3A%20%0AVenue%20%2F%20Format%20(In-person%20%2F%20Online%20%2F%20Hybrid)%3A%20%0ARegistration%20%2F%20Event%20Link%3A%20%0AOrganization%20%2F%20Community%3A%20%0ABrief%20Description%3A%20%0A%0AThank%20you!"
-                  className="button button-secondary"
-                  style={{ width: '100%', justifyContent: 'center', gap: '8px' }}
-                >
-                  <Mail size={15} aria-hidden="true" /> Email collab@gentricks.in
-                </a>
-              </div>
-            </article>
           </div>
         </div>
       </section>
+    </>
+  );
+}
 
-      {/* 2. What We Do (What GENTRICKS Actually Provides) */}
-      <section className="what-we-do-section section-space" aria-labelledby="what-we-do-title">
-        <div className="site-container">
-          <div className="section-lead">
-            <p className="eyebrow"><span aria-hidden="true" /> What GENTRICKS Provides</p>
-            <h2 id="what-we-do-title">What We Do</h2>
-            <p className="section-copy">
-              Hands-on technical hackathons, campus developer chapters, and direct paths to startup engineering roles.
-            </p>
-          </div>
+function EventCard({ event }: { event: EventRecord }) {
+  const status = eventStatus(event);
+  const isPast = status === 'past';
+  const hasDetail = Boolean(event.overview || event.timeline);
 
-          <div className="what-we-do-grid">
-            {whatWeDoOfferings.map((item, idx) => {
-              const Icon = item.icon;
-              return (
-                <article key={item.title} className="what-we-do-card">
-                  <div className="what-we-do-card-top">
-                    <Icon size={22} strokeWidth={1.8} className="what-we-do-icon" aria-hidden="true" />
-                    <span className="what-we-do-number">0{idx + 1}</span>
-                  </div>
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
-                </article>
-              );
-            })}
-          </div>
-
-          <div className="what-we-do-actions">
-            <a href="https://chat.whatsapp.com/F6F4Z2NukhG52S7xP9on9J" target="_blank" rel="noreferrer" className="button button-primary">
-              Join WhatsApp Community
-            </a>
-            <a href="mailto:collab@gentricks.in" className="button button-ghost">
-              Partner or Sponsor
-            </a>
-          </div>
+  return (
+    <article className={'event-card spot' + (isPast ? ' is-past' : '')} onPointerMove={trackPointer} data-reveal>
+      <div className="event-card-main">
+        <p className={'tag' + (isPast ? '' : ' tag-live')}>
+          {!isPast && <span className="live-dot" aria-hidden="true" />}
+          {isPast ? 'Finished' : status === 'ongoing' ? 'Happening now' : 'Registrations open'}
+        </p>
+        <h3>{hasDetail ? <a href={`#events/${event.id}`} className="stretched">{event.title}</a> : event.title}</h3>
+        {(event.tagline || event.description) && <p className="event-card-copy">{event.tagline ?? event.description}</p>}
+        {isPast && event.winners?.some((w) => w.place === '1st') && (
+          <p className="event-card-winner">
+            <Trophy size={16} aria-hidden="true" />
+            <span>Won by <strong>{event.winners.find((w) => w.place === '1st')!.team}</strong></span>
+          </p>
+        )}
+        <dl className="facts">
+          {event.dates && <div><dt>Date</dt><dd>{event.dates}</dd></div>}
+          <div><dt>Format</dt><dd>{formatLabels[event.format] ?? event.format}</dd></div>
+          {event.venue && event.format !== 'online' && <div><dt>Where</dt><dd>{event.venue}</dd></div>}
+          {event.teamSize && <div><dt>Teams</dt><dd>{event.teamSize}</dd></div>}
+          {event.fee && <div><dt>Entry</dt><dd>{event.fee}</dd></div>}
+        </dl>
+      </div>
+      <div className="event-card-side">
+        {!isPast && <CountdownDisplay target={event.startsAt} size="sm" />}
+        <div className="actions">
+          {hasDetail && (
+            <span className="btn btn-ghost btn-sm" aria-hidden="true">Details <ArrowUpRight size={15} /></span>
+          )}
+          {!isPast && event.link && (
+            <a href={event.link} target="_blank" rel="noreferrer" className="btn btn-primary btn-sm raise">Register</a>
+          )}
         </div>
-      </section>
-    </div>
+      </div>
+    </article>
   );
 }
 
 function OpportunitiesPage() {
-  const opportunities = ecosystemData.opportunities;
+  const { opportunities } = ecosystemData;
 
   return (
     <>
-      <PageHero
-        label="Engineering Careers & Internships"
-        title="Verified Internships"
-        copy="Access software engineering, AI, and product design internships backed by Gentricks partner teams."
+      <PageHead
+        title="Internships"
+        copy={`Roles with Gentricks and partner teams. Applying opens WhatsApp with your message ready to send. ${opportunities.length} open now.`}
       />
-      <section className="opportunities section-space">
-        <div className="site-container opportunities-layout">
-          <div className="opportunities-board">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-              <div className="board-label"><Layers3 size={17} aria-hidden="true" /> Open Internships</div>
-              <span style={{ fontFamily: 'var(--mono)', fontSize: '0.72rem', padding: '4px 10px', background: 'var(--ink)', color: 'var(--yellow)', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                {opportunities.length} {opportunities.length === 1 ? 'Role' : 'Roles'} Open
-              </span>
+      <section className="section section-tight">
+        <div className="wrap">
+          {opportunities.length > 0 ? (
+            <div className="role-list">
+              {opportunities.map((opp, i) => {
+                const href = opp.link || buildWhatsAppApplyUrl(opp.title, opp.organization);
+                return (
+                  <article key={opp.id} className="role-card spot" onPointerMove={trackPointer} data-reveal style={{ '--d': `${i * 80}ms` } as React.CSSProperties}>
+                    <div>
+                      <p className="tag tag-live"><span className="live-dot" aria-hidden="true" />{opp.deadline}</p>
+                      <h3>{opp.title}</h3>
+                      {opp.description && <p className="role-copy">{opp.description}</p>}
+                    </div>
+                    <dl className="facts">
+                      {opp.organization && <div><dt>With</dt><dd>{opp.organization}</dd></div>}
+                      {opp.mode && <div><dt>Mode</dt><dd>{opp.mode}</dd></div>}
+                      {opp.duration && <div><dt>Length</dt><dd>{opp.duration}</dd></div>}
+                      {opp.stipend && <div><dt>Stipend</dt><dd>{opp.stipend}</dd></div>}
+                    </dl>
+                    <a href={href} target="_blank" rel="noreferrer" className="btn btn-primary">Apply on WhatsApp</a>
+                  </article>
+                );
+              })}
             </div>
+          ) : (
+            <p className="empty">No internships are open right now. Join the community and we&apos;ll tell you when one opens.</p>
+          )}
+        </div>
+      </section>
 
-            <div className="opportunity-listings" style={{ marginTop: '20px', borderTop: '1px solid var(--line-dark)', paddingTop: '22px' }}>
-              {opportunities.length > 0 ? (
-                opportunities.map((opp) => {
-                  const metaParts = [opp.organization, opp.mode, opp.duration, opp.dates, opp.stipend].filter(Boolean);
-                  const applyHref = opp.link || buildWhatsAppApplyUrl(opp.title, opp.organization);
-                  const isExternal = applyHref.startsWith('http');
-                  return (
-                    <article
-                      key={opp.id}
-                      className="opportunity-card"
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        flexWrap: 'wrap',
-                        gap: '16px',
-                        padding: '20px',
-                        background: 'rgba(0, 0, 0, 0.04)',
-                        border: '1px solid var(--line-dark)',
-                        marginBottom: '14px',
-                      }}
-                    >
-                      <div style={{ flex: '1 1 320px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '8px' }}>
-                          <span style={{ fontFamily: 'var(--mono)', fontSize: '0.68rem', padding: '3px 8px', background: 'var(--ink)', color: 'var(--yellow)', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.05em' }}>
-                            {opp.type}
-                          </span>
-                          {metaParts.length > 0 && (
-                            <span style={{ fontSize: '0.8rem', color: '#555', fontFamily: 'var(--mono)' }}>
-                              {metaParts.join(' · ')}
-                            </span>
-                          )}
-                        </div>
-                        <h3 style={{ margin: '0 0 6px', fontSize: '1.22rem', fontWeight: 700, color: 'var(--ink)' }}>{opp.title}</h3>
-                        {opp.description && (
-                          <p style={{ margin: '0 0 6px', fontSize: '0.9rem', lineHeight: 1.5, color: '#3b3b34' }}>{opp.description}</p>
-                        )}
-                        {opp.deadline && <p style={{ margin: 0, fontSize: '0.82rem', color: '#555', fontFamily: 'var(--mono)' }}>{opp.deadline}</p>}
-                      </div>
-                      <a
-                        href={applyHref}
-                        target={isExternal ? '_blank' : undefined}
-                        rel={isExternal ? 'noreferrer' : undefined}
-                        className="button button-dark"
-                        style={{ minHeight: '38px', padding: '0 18px', fontSize: '0.85rem' }}
-                      >
-                        Apply Now
-                      </a>
-                    </article>
-                  );
-                })
-              ) : (
-                <p style={{ margin: '8px 0 18px', color: '#555', fontSize: '0.92rem' }}>
-                  No internships open right now. Check back soon or reach out to collaborate.
-                </p>
-              )}
-
-              <div
-                style={{
-                  marginTop: '20px',
-                  padding: '18px 20px',
-                  border: '1px dashed var(--line-dark)',
-                  background: 'rgba(242, 214, 10, 0.14)',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: '14px',
-                }}
-              >
-                <div>
-                  <strong style={{ display: 'block', fontSize: '1rem', color: 'var(--ink)', marginBottom: '4px' }}>
-                    Hiring Interns or Posting an Opportunity?
-                  </strong>
-                  <span style={{ fontSize: '0.88rem', color: '#45453d' }}>
-                    Send role details, stipend/duration, and apply link to <strong>collab@gentricks.in</strong>.
-                  </span>
-                </div>
-                <a
-                  href="mailto:collab@gentricks.in?subject=Post%20an%20Internship%20or%20Opportunity%20on%20GENTRICKS"
-                  className="button button-dark"
-                  style={{ minHeight: '38px', padding: '0 16px', fontSize: '0.82rem', gap: '6px' }}
-                >
-                  <Mail size={14} aria-hidden="true" /> Post a Role
-                </a>
-              </div>
+      <section className="section">
+        <div className="wrap">
+          <div className="cta-panel glass" data-reveal>
+            <div>
+              <h2>Hiring interns?</h2>
+              <p>Send us the role, duration, stipend and how to apply. We&apos;ll share it with students who have built things.</p>
+            </div>
+            <div className="actions">
+              <a href={mailto('Post an internship on Gentricks')} className="btn btn-primary">Email {COLLAB_EMAIL}</a>
             </div>
           </div>
         </div>

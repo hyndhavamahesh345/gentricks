@@ -1,33 +1,38 @@
 import { useEffect, useState } from 'react';
 import { Footer } from './components/common/Footer';
 import { Header } from './components/common/Header';
+import { EventDetail } from './components/EventDetail';
 import { Homepage } from './components/Homepage';
 import { DataPrivacyPortal } from './components/legal/DataPrivacyPortal';
 import { PrivacyPolicy } from './components/legal/PrivacyPolicy';
 import { TermsAndConditions } from './components/legal/TermsAndConditions';
 import { SectionPage, type SectionPageName } from './components/SectionPage';
+import { findEvent } from './data/ecosystem';
+import { useReveal } from './lib/motion';
 
-type AppRoute = SectionPageName | 'privacy-policy' | 'terms' | 'privacy-requests' | 'grievance';
+type StaticRoute = SectionPageName | 'privacy-policy' | 'terms' | 'privacy-requests' | 'grievance';
+type Route = { page: 'home' } | { page: StaticRoute } | { page: 'event'; id: string };
 
 const sectionPages: SectionPageName[] = ['ecosystem', 'events', 'opportunities'];
-const legalPages: AppRoute[] = ['privacy-policy', 'terms', 'privacy-requests', 'grievance'];
+const legalPages: StaticRoute[] = ['privacy-policy', 'terms', 'privacy-requests', 'grievance'];
+const homeAnchors = ['join', 'our-story', 'story', 'community', 'top', ''];
 
-const routeMeta: Record<AppRoute | 'home', { title: string; description: string }> = {
+const routeMeta: Record<StaticRoute | 'home', { title: string; description: string }> = {
   home: {
     title: 'GENTRICKS | Where Builders Connect, Create & Lead',
     description: 'Gentricks is a student tech community across India. We run hackathons, workshops and webinars where you learn a skill, build a project, and show it to people who can help you grow.',
   },
   ecosystem: {
-    title: 'Ecosystem Pathways | GENTRICKS',
-    description: 'Choose your track in the GENTRICKS ecosystem: Builders, Creators, Students, and Entrepreneurs across India.',
+    title: 'Tracks | GENTRICKS',
+    description: 'Pick your track at Gentricks: builders, creators, students and entrepreneurs across India.',
   },
   events: {
     title: 'Events & Hackathons | GENTRICKS',
-    description: 'Explore GENTRICKS hackathons, hands-on code sprints, and builder meetups across India.',
+    description: 'Gentricks hackathons, workshops and meetups, online and across India.',
   },
   opportunities: {
-    title: 'Internships & Opportunities | GENTRICKS',
-    description: 'Explore Developer Role, Gen AI Intern, and Design Intern opportunities with GENTRICKS partner teams.',
+    title: 'Internships | GENTRICKS',
+    description: 'Developer, Gen AI and design internships with Gentricks and partner teams.',
   },
   'privacy-policy': {
     title: 'Privacy Policy | GENTRICKS',
@@ -47,83 +52,120 @@ const routeMeta: Record<AppRoute | 'home', { title: string; description: string 
   },
 };
 
-function readPage(): AppRoute | null {
-  const value = window.location.hash.replace('#', '').split('?')[0];
-  if (value === 'programs') return 'events';
-  if (sectionPages.includes(value as SectionPageName)) return value as SectionPageName;
-  if (legalPages.includes(value as AppRoute)) return value as AppRoute;
-  return null;
+function readHash(): string {
+  return window.location.hash.replace(/^#/, '').split('?')[0];
+}
+
+function readRoute(): Route {
+  const value = readHash();
+  if (value === 'programs') return { page: 'events' };
+  if (value.startsWith('events/')) {
+    const id = value.slice('events/'.length);
+    if (findEvent(id)) return { page: 'event', id };
+    return { page: 'events' };
+  }
+  if (sectionPages.includes(value as SectionPageName)) return { page: value as SectionPageName };
+  if (legalPages.includes(value as StaticRoute)) return { page: value as StaticRoute };
+  return { page: 'home' };
+}
+
+function routeKey(route: Route) {
+  return route.page === 'event' ? `event:${route.id}` : route.page;
 }
 
 function App() {
-  const [page, setPage] = useState<AppRoute | null>(readPage);
+  const [route, setRoute] = useState<Route>(readRoute);
+  const key = routeKey(route);
 
   useEffect(() => {
-    const performScroll = () => {
-      const hash = window.location.hash;
-      const targetId = hash.replace('#', '').split('?')[0];
-      if (targetId === 'join' || targetId === 'our-story' || targetId === 'story' || targetId === 'community') {
-        const targetElementId = targetId === 'our-story' || targetId === 'story' ? 'our-story' : 'join';
-        const scrollToTarget = () => {
-          const el = document.getElementById(targetElementId);
-          if (el) {
-            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        };
-        // Give React DOM a moment to mount Homepage if coming from another route
+    let previousKey = routeKey(readRoute());
+
+    const scrollForHash = (pageChanged: boolean) => {
+      const target = readHash();
+      const anchorId = target === 'story' ? 'our-story' : target === 'community' ? 'join' : target;
+      const isHomeAnchor = homeAnchors.includes(target) && target !== '' && target !== 'top';
+
+      if (isHomeAnchor) {
+        const go = () => document.getElementById(anchorId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         requestAnimationFrame(() => {
-          scrollToTarget();
-          setTimeout(scrollToTarget, 60);
+          go();
+          window.setTimeout(go, 80);
         });
-      } else if (!hash || hash === '#top') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        const targetId = hash.replace('#', '').split('?')[0];
-        const el = document.getElementById(targetId);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+        return;
+      }
+      if (pageChanged || !target || target === 'top') {
+        window.scrollTo({ top: 0, behavior: pageChanged ? 'auto' : 'smooth' });
       }
     };
 
-    const handleRoute = () => {
-      setPage(readPage());
-      performScroll();
+    const onHash = () => {
+      const next = readRoute();
+      const nextKey = routeKey(next);
+      const changed = nextKey !== previousKey;
+      previousKey = nextKey;
+      setRoute(next);
+      scrollForHash(changed);
     };
 
-    // Run on initial page load as well
-    performScroll();
-
-    window.addEventListener('hashchange', handleRoute);
-    return () => window.removeEventListener('hashchange', handleRoute);
+    scrollForHash(false);
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
   useEffect(() => {
-    const meta = routeMeta[page ?? 'home'];
-    document.title = meta.title;
-    const descTag = document.querySelector('meta[name="description"]');
-    if (descTag) {
-      descTag.setAttribute('content', meta.description);
+    let title: string;
+    let description: string;
+    if (route.page === 'event') {
+      const event = findEvent(route.id);
+      title = `${event?.title ?? 'Event'} | GENTRICKS`;
+      description = event?.tagline ?? routeMeta.events.description;
+    } else {
+      ({ title, description } = routeMeta[route.page]);
     }
-  }, [page]);
+    document.title = title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', description);
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useReveal(key);
 
   const renderContent = () => {
-    if (page === 'privacy-policy') return <PrivacyPolicy />;
-    if (page === 'terms') return <TermsAndConditions />;
-    if (page === 'privacy-requests' || page === 'grievance') return <DataPrivacyPortal />;
-    if (page && sectionPages.includes(page as SectionPageName)) {
-      return <SectionPage page={page as SectionPageName} />;
+    switch (route.page) {
+      case 'privacy-policy':
+        return <PrivacyPolicy />;
+      case 'terms':
+        return <TermsAndConditions />;
+      case 'privacy-requests':
+      case 'grievance':
+        return <DataPrivacyPortal />;
+      case 'event':
+        return <EventDetail id={route.id} />;
+      case 'ecosystem':
+      case 'events':
+      case 'opportunities':
+        return <SectionPage page={route.page} />;
+      default:
+        return <Homepage />;
     }
-    return <Homepage />;
   };
 
   return (
     <div className="site-shell">
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={(event) => {
+          // Hash routing: don't let the skip link change the route.
+          event.preventDefault();
+          document.getElementById('main')?.focus();
+        }}
+      >
+        Skip to content
+      </a>
       <Header />
       <main id="top">
-        {renderContent()}
+        <div id="main" className="page-enter" key={key} tabIndex={-1}>
+          {renderContent()}
+        </div>
       </main>
       <Footer />
     </div>
@@ -131,4 +173,3 @@ function App() {
 }
 
 export default App;
-

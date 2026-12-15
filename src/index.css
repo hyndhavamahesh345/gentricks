@@ -23,11 +23,12 @@
 
   --t-xs: 0.8125rem;
   --t-sm: 0.9rem;
-  --t-base: 1.03rem;
-  --t-md: 1.2rem;
-  --t-lg: 1.6rem;
-  --t-xl: clamp(2rem, 3.6vw, 3rem);
-  --t-2xl: clamp(2.6rem, 5.4vw, 4.6rem);
+  --t-base: 1.0625rem;
+  --t-md: 1.25rem;
+  --t-lg: 1.625rem;
+  --t-xl: clamp(2rem, 3.6vw, 2.75rem);
+  --t-2xl: clamp(2.5rem, 5.4vw, 4.25rem);
+  --t-3xl: clamp(3rem, 8vw, 6.5rem);
 
   --r-panel: 24px;
   --r-card: 18px;
@@ -79,7 +80,7 @@ h1, h2, h3, h4 {
   margin: 0;
   font-family: var(--display);
   font-optical-sizing: auto;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.08;
   letter-spacing: -0.02em;
   color: var(--text);
@@ -414,11 +415,6 @@ a {
   font-size: var(--t-md);
 }
 
-.credit {
-  color: var(--dim);
-  font-size: var(--t-xs);
-}
-
 .empty {
   max-width: 56ch;
   padding: 32px;
@@ -457,7 +453,7 @@ a {
 
 .countdown-unit strong {
   font-family: var(--display);
-  font-size: 1.75rem;
+  font-size: var(--t-lg);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -467,7 +463,7 @@ a {
 
 .countdown-unit small {
   color: var(--dim);
-  font-size: 0.72rem;
+  font-size: var(--t-xs);
 }
 
 .countdown-unit:first-child strong {
@@ -482,7 +478,7 @@ a {
 }
 
 .countdown-sm .countdown-unit strong {
-  font-size: 1.3rem;
+  font-size: var(--t-md);
 }
 
 .countdown-lg .countdown-unit {
@@ -492,7 +488,7 @@ a {
 }
 
 .countdown-lg .countdown-unit strong {
-  font-size: clamp(2rem, 3.6vw, 2.75rem);
+  font-size: var(--t-xl);
 }
 
 @media (max-width: 560px) {
@@ -509,7 +505,7 @@ a {
   }
 
   .countdown-lg .countdown-unit strong {
-    font-size: 1.9rem;
+    font-size: var(--t-lg);
   }
 }
 
@@ -754,6 +750,7 @@ a {
 
 .hero-copy {
   max-width: 720px;
+  container-type: inline-size;
 }
 
 .hero-kicker {
@@ -768,10 +765,13 @@ a {
 }
 
 .hero-title {
-  font-size: clamp(2.9rem, 7vw, 6.2rem);
+  /* Sized from the column, not the viewport, so the longest line
+     ("real with students") always fits on one line. Bricolage's optical
+     sizing makes it 7.1em wide at 92px but ~7.8em at 32px, hence 12.4cqi. */
+  font-size: clamp(2rem, 12.4cqi, 5.75rem);
   font-weight: 600;
-  line-height: 0.96;
-  letter-spacing: -0.045em;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
 }
 
 .hero-title .line {
@@ -846,7 +846,7 @@ a {
 .hero-event-title {
   margin-top: 6px;
   font-family: var(--display);
-  font-size: 1.35rem;
+  font-size: var(--t-md);
   font-weight: 600;
   letter-spacing: -0.015em;
   line-height: 1.15;
@@ -911,7 +911,7 @@ a {
 }
 
 .section-title-lg {
-  font-size: clamp(2.4rem, 5vw, 4rem);
+  font-size: var(--t-2xl);
   line-height: 1;
 }
 
@@ -1092,7 +1092,7 @@ a {
 
 .prize-place {
   font-family: var(--display);
-  font-size: 1.6rem;
+  font-size: var(--t-lg);
   font-weight: 600;
   line-height: 1;
   color: var(--dim);
@@ -1209,7 +1209,7 @@ a {
   background: var(--surface-2);
   color: var(--muted);
   font-family: var(--display);
-  font-size: 1.05rem;
+  font-size: var(--t-base);
   font-weight: 600;
   transition: all 400ms var(--ease);
 }
@@ -1302,7 +1302,7 @@ a {
 .story-lead {
   color: var(--text);
   font-family: var(--display);
-  font-size: clamp(1.4rem, 2.2vw, 1.85rem);
+  font-size: var(--t-lg);
   font-weight: 500;
   line-height: 1.3;
   letter-spacing: -0.015em;
@@ -1345,8 +1345,8 @@ a {
 .recap-title {
   margin-top: 12px;
   font-family: var(--display);
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 650;
+  font-size: var(--t-xl);
+  font-weight: 600;
   letter-spacing: -0.04em;
   line-height: 1;
 }
@@ -1620,7 +1620,7 @@ a {
 }
 
 .page-title {
-  font-size: clamp(3rem, 8vw, 6.5rem);
+  font-size: var(--t-3xl);
   font-weight: 600;
   letter-spacing: -0.05em;
   line-height: 0.95;
@@ -1720,7 +1720,7 @@ a {
 }
 
 .event-card h3 {
-  font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+  font-size: var(--t-xl);
   letter-spacing: -0.035em;
 }
 
@@ -1922,7 +1922,7 @@ a {
   bottom: 22px;
   z-index: 1;
   font-family: var(--display);
-  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-size: var(--t-xl);
   font-weight: 600;
   letter-spacing: -0.04em;
 }
@@ -1943,10 +1943,6 @@ a {
 .track-detail dd {
   margin: 8px 0 0;
   color: var(--muted);
-}
-
-.track-panel .credit {
-  margin-top: 20px;
 }
 
 @media (max-width: 860px) {
@@ -2010,8 +2006,8 @@ a {
 }
 
 .event-title {
-  font-size: clamp(3rem, 8.4vw, 7rem);
-  font-weight: 650;
+  font-size: var(--t-3xl);
+  font-weight: 600;
   letter-spacing: -0.05em;
   line-height: 0.92;
   animation: rise 900ms 80ms var(--ease) both;
@@ -2021,7 +2017,7 @@ a {
   max-width: 44ch;
   margin: 0;
   color: rgba(243, 242, 236, 0.78);
-  font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+  font-size: var(--t-md);
   line-height: 1.45;
   animation: rise 900ms 200ms var(--ease) both;
 }
@@ -2123,7 +2119,7 @@ a {
 .prose-lead {
   color: var(--text);
   font-family: var(--display);
-  font-size: clamp(1.3rem, 2vw, 1.65rem);
+  font-size: var(--t-lg);
   font-weight: 500;
   line-height: 1.35;
   letter-spacing: -0.015em;
@@ -2195,7 +2191,7 @@ a {
 }
 
 .track-card h3 {
-  font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+  font-size: var(--t-lg);
   letter-spacing: -0.03em;
 }
 
@@ -2322,8 +2318,8 @@ a {
 
 .podium-place {
   font-family: var(--display);
-  font-size: clamp(3rem, 6vw, 4.5rem);
-  font-weight: 700;
+  font-size: var(--t-2xl);
+  font-weight: 600;
   letter-spacing: -0.05em;
   line-height: 0.9;
   color: var(--dim);
@@ -2479,8 +2475,8 @@ a {
 
 .winner-place {
   font-family: var(--display);
-  font-size: clamp(3rem, 6vw, 4.75rem);
-  font-weight: 700;
+  font-size: var(--t-2xl);
+  font-weight: 600;
   line-height: 0.85;
   letter-spacing: -0.05em;
   color: var(--dim);
@@ -2535,7 +2531,7 @@ a {
 }
 
 .winner-card.is-first .winner-body h3 {
-  font-size: clamp(1.7rem, 2.6vw, 2.1rem);
+  font-size: var(--t-xl);
 }
 
 .winner-project {
@@ -2903,7 +2899,7 @@ a {
 .footer-col small {
   display: block;
   color: var(--dim);
-  font-size: 0.78rem;
+  font-size: var(--t-xs);
 }
 
 .footer-bottom {
@@ -2972,7 +2968,7 @@ a {
 
 .legal-header h1 {
   margin: 18px 0 22px;
-  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  font-size: var(--t-2xl);
   font-weight: 600;
   letter-spacing: -0.045em;
   line-height: 0.98;

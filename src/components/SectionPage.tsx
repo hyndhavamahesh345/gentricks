@@ -92,7 +92,6 @@ function TracksPage() {
               <a href="#join" className="btn btn-primary">Join as one of the {track.name.toLowerCase()}</a>
               <a href={WHATSAPP_COMMUNITY_URL} target="_blank" rel="noreferrer" className="btn btn-ghost">WhatsApp community</a>
             </div>
-            <p className="credit">Photo: Pexels</p>
           </div>
         </div>
       </section>

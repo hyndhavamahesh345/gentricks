@@ -138,13 +138,13 @@ const onlineHackathon: EventRecord = {
   id: 'gentricks-online-hackathon',
   title: 'Gentricks Online Hackathon',
   tagline: 'Build and ship your own software product in one round, from anywhere in India.',
-  startsAt: '2026-12-20T00:00:00+05:30',
-  endsAt: '2026-12-20T23:59:59+05:30',
+  startsAt: '2027-01-22T00:00:00+05:30',
+  endsAt: '2027-01-22T23:59:59+05:30',
   format: 'online',
   category: 'hackathon',
   status: 'upcoming',
   venue: 'Online, open across India',
-  dates: '20 Dec 2026',
+  dates: '22 Jan 2027',
   teamSize: '1–5 people',
   fee: '₹99 per person',
   link: 'https://hackathon.gentricks.in',
@@ -152,7 +152,7 @@ const onlineHackathon: EventRecord = {
   role: 'Organiser',
   partners: [{ label: 'Sponsored by', names: ['CodeCrafters', 'Graphify'] }],
   overview: [
-    'A focused, single-round online hackathon on 20 Dec 2026. Pick a problem worth solving, build your own software system from scratch, and put real code and a demo on the table.',
+    'A focused, single-round online hackathon on 22 Jan 2027. Pick a problem worth solving, build your own software system from scratch, and put real code and a demo on the table.',
     'It isn’t limited to one college or city. Anyone building, designing or exploring ideas in India can take part.',
   ],
   audience: [
@@ -176,8 +176,8 @@ const onlineHackathon: EventRecord = {
   ],
   timeline: [
     { title: 'Register', copy: 'Sign up solo or as a team of up to five.', when: 'Open now' },
-    { title: 'Build online', copy: 'Design, code and ship your software product.', when: '20 Dec 2026' },
-    { title: 'Submit', copy: 'Share a public GitHub repo and a working demo video before the deadline.', when: '20 Dec 2026' },
+    { title: 'Build online', copy: 'Design, code and ship your software product.', when: '22 Jan 2027' },
+    { title: 'Submit', copy: 'Share a public GitHub repo and a working demo video before the deadline.', when: '22 Jan 2027' },
     { title: 'Results', copy: 'Single-round judging, final results and certificates.', when: 'After judging' },
   ],
   prizes: [
@@ -194,7 +194,7 @@ const onlineHackathon: EventRecord = {
     { title: 'Original work', copy: 'All code, designs and assets must be your team’s own, made for this hackathon.' },
     { title: 'Repo and demo video', copy: 'Every submission needs a public GitHub repository and a short working demo video.' },
     { title: 'Teams of 1–5', copy: 'Go solo or team up with up to four others from anywhere in India.' },
-    { title: 'One deadline', copy: 'Projects must be submitted before the official deadline on 20 Dec 2026.' },
+    { title: 'One deadline', copy: 'Projects must be submitted before the official deadline on 22 Jan 2027.' },
     { title: 'Code of conduct', copy: 'Respect participants, mentors and organisers. Harassment or plagiarism means disqualification.' },
   ],
   faq: [

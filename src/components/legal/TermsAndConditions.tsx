@@ -17,10 +17,10 @@ export function TermsAndConditions() {
           <section className="legal-section">
             <h2>1. Acceptance of Terms</h2>
             <p>
-              By accessing, browsing, or submitting information to <strong>GENTRICKS</strong> (including <code>gentricks.in</code>,
+              By accessing or browsing <strong>GENTRICKS</strong> (including <code>gentricks.in</code>,
               associated initiatives, hackathons, and local city hub events), you agree to be bound by these Terms & Conditions
               and our <a href="#privacy-policy" className="text-link">Privacy Policy</a>. If you do not agree to these terms,
-              please refrain from participating or submitting personal details.
+              please don't use the site or take part in our events.
             </p>
           </section>
 

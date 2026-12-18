@@ -6,11 +6,15 @@ Gentricks is a student tech community across India. We run hackathons, workshops
 
 ## Core Focus Areas
 - **Learn**: Hands-on skill sprints, workshops, and builder sessions on AI agents, system architecture, and production engineering.
-- **Build**: Weekend build challenges and hackathons (including AGENTIC X 2.0 at Woxsen University).
+- **Build**: Hackathons and build sprints. See Events below.
 - **Collaborate**: Squad matching and developer communities across India.
 - **Showcase**: Project demos and engineering feedback from senior builders.
 - **Opportunities**: Starter internships and roles (Developer Role, Gen AI Intern, Design Intern).
 - **Launch & Lead**: Startup mentorship and campus chapter leadership.
+
+## Events
+- **Gentricks Online Hackathon**: 22 Jan 2027, online, open across India. Teams of 1-5, INR 99 per person. Register at https://hackathon.gentricks.in
+- **AGENTIC X 2.0**: 9 Dec 2026, Woxsen University, Hyderabad (finished). Co-organised by Gentricks as part of Future Tech Summit '26.
 
 ## Identity & Disambiguation
 GENTRICKS (`https://www.gentricks.in/`) is a student tech community based in India (pan-India). It is an educational and builder community platform—unrelated to any gaming or Call of Duty content creators using a similar name.

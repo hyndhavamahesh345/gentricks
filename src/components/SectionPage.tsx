@@ -1,5 +1,5 @@
 import { ArrowUpRight, Trophy } from 'lucide-react';
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import {
   ADD_EVENT_MAILTO,
   buildWhatsAppApplyUrl,
@@ -7,12 +7,12 @@ import {
   ecosystemData,
   eventStatus,
   mailto,
+  statusLabels,
   tracks,
   WHATSAPP_COMMUNITY_URL,
   type EventRecord,
 } from '../data/ecosystem';
 import { trackPointer } from '../lib/motion';
-import { getEvents } from '../services/firebase';
 import { CountdownDisplay } from './common/CountdownDisplay';
 
 export type SectionPageName = 'ecosystem' | 'events' | 'opportunities';
@@ -104,20 +104,9 @@ const filterLabels: Record<Filter, string> = { all: 'All', hackathon: 'Hackathon
 const formatLabels: Record<EventRecord['format'], string> = { 'in-person': 'In person', online: 'Online', hybrid: 'Hybrid' };
 
 function EventsPage() {
-  const [eventsList, setEventsList] = useState<EventRecord[]>(ecosystemData.events);
   const [filter, setFilter] = useState<Filter>('all');
 
-  useEffect(() => {
-    let isMounted = true;
-    getEvents().then((remoteEvents) => {
-      if (isMounted && remoteEvents.length > 0) setEventsList(remoteEvents as EventRecord[]);
-    });
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  const visible = eventsList.filter((event) => filter === 'all' || event.category === filter);
+  const visible = ecosystemData.events.filter((event) => filter === 'all' || event.category === filter);
   const upcoming = visible.filter((event) => eventStatus(event) !== 'past');
   const past = visible.filter((event) => eventStatus(event) === 'past');
 
@@ -179,7 +168,7 @@ function EventCard({ event }: { event: EventRecord }) {
       <div className="event-card-main">
         <p className={'tag' + (isPast ? '' : ' tag-live')}>
           {!isPast && <span className="live-dot" aria-hidden="true" />}
-          {isPast ? 'Finished' : status === 'ongoing' ? 'Happening now' : 'Registrations open'}
+          {statusLabels[status]}
         </p>
         <h3>{hasDetail ? <a href={`#events/${event.id}`} className="stretched">{event.title}</a> : event.title}</h3>
         {(event.tagline || event.description) && <p className="event-card-copy">{event.tagline ?? event.description}</p>}
@@ -204,7 +193,7 @@ function EventCard({ event }: { event: EventRecord }) {
             <span className="btn btn-ghost btn-sm" aria-hidden="true">Details <ArrowUpRight size={15} /></span>
           )}
           {!isPast && event.link && (
-            <a href={event.link} target="_blank" rel="noreferrer" className="btn btn-primary btn-sm raise">Register</a>
+            <a href={event.link} target="_blank" rel="noreferrer" className="btn btn-primary btn-sm raise">{status === 'ongoing' ? 'Event site' : 'Register'}</a>
           )}
         </div>
       </div>

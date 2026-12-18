@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowUpRight, Award, Plus, Trophy } from 'lucide-react';
-import { eventStatus, findEvent, mailto, SAMPLE_WINNERS, type EventWinner } from '../data/ecosystem';
+import { eventActionLabel, eventStatus, findEvent, mailto, SAMPLE_WINNERS, statusLabels, type EventWinner } from '../data/ecosystem';
 import { trackPointer } from '../lib/motion';
 import { CountdownDisplay } from './common/CountdownDisplay';
 
@@ -33,8 +33,6 @@ export function EventDetail({ id }: { id: string }) {
     { id: 'ev-faq', label: 'FAQ', show: Boolean(event.faq) },
   ].filter((s) => s.show);
 
-  const statusLabel = status === 'upcoming' ? 'Registrations open' : status === 'ongoing' ? 'Happening now' : 'Finished';
-
   return (
     <article className="event-page" aria-labelledby="event-title">
       <header className="event-hero">
@@ -43,7 +41,7 @@ export function EventDetail({ id }: { id: string }) {
           <a href="#events" className="back-link"><ArrowLeft size={16} aria-hidden="true" /> All events</a>
           <p className={'tag' + (isPast ? '' : ' tag-live')}>
             {!isPast && <span className="live-dot" aria-hidden="true" />}
-            {statusLabel}
+            {statusLabels[status]}
             {event.role && <span className="tag-sep">Gentricks: {event.role.toLowerCase()}</span>}
           </p>
           <h1 id="event-title" className="event-title">{event.title}</h1>
@@ -62,7 +60,7 @@ export function EventDetail({ id }: { id: string }) {
 
           <div className="actions">
             {!isPast && event.link && (
-              <a href={event.link} target="_blank" rel="noreferrer" className="btn btn-primary btn-lg">Register your team</a>
+              <a href={event.link} target="_blank" rel="noreferrer" className="btn btn-primary btn-lg">{eventActionLabel(event)}</a>
             )}
             {isPast && event.link && (
               <a href={event.link} target="_blank" rel="noreferrer" className="btn btn-ghost btn-lg">Official event page <ArrowUpRight size={16} aria-hidden="true" /></a>
@@ -87,7 +85,7 @@ export function EventDetail({ id }: { id: string }) {
               <button key={s.id} type="button" onClick={() => scrollToSection(s.id)}>{s.label}</button>
             ))}
             {!isPast && event.link && (
-              <a href={event.link} target="_blank" rel="noreferrer" className="btn btn-primary btn-sm event-subnav-cta">Register</a>
+              <a href={event.link} target="_blank" rel="noreferrer" className="btn btn-primary btn-sm event-subnav-cta">{status === 'ongoing' ? 'Event site' : 'Register'}</a>
             )}
           </div>
         </nav>
@@ -248,10 +246,10 @@ export function EventDetail({ id }: { id: string }) {
               </>
             ) : (
               <>
-                <h2>Ready to build on {event.dates}?</h2>
+                <h2>{status === 'ongoing' ? 'It’s happening now.' : `Ready to build on ${event.dates}?`}</h2>
                 <CountdownDisplay target={event.startsAt} size="md" />
                 <div className="actions">
-                  {event.link && <a href={event.link} target="_blank" rel="noreferrer" className="btn btn-primary btn-lg">Register your team</a>}
+                  {event.link && <a href={event.link} target="_blank" rel="noreferrer" className="btn btn-primary btn-lg">{eventActionLabel(event)}</a>}
                   <a href="#events" className="btn btn-ghost btn-lg">See other events</a>
                 </div>
               </>

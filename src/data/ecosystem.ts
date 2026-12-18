@@ -104,8 +104,8 @@ export const ADD_EVENT_MAILTO = mailto(
 );
 
 export function buildWhatsAppApplyUrl(title: string, organization?: string): string {
-  const orgSuffix = organization ? ` at ${organization}` : '';
-  const message = `Hi GENTRICKS Team, I'm interested in the ${title}${orgSuffix}. Please share the next steps to apply.`;
+  const orgSuffix = organization ? ` (${organization})` : '';
+  const message = `Hi Gentricks team, I'm interested in the ${title} role${orgSuffix}. Please share the next steps to apply.`;
   return `https://wa.me/${WHATSAPP_APPLY_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
@@ -117,6 +117,17 @@ export function eventStatus(event: EventRecord, now: number = Date.now()): 'upco
   if (now < start) return 'upcoming';
   if (now <= (Number.isNaN(end) ? start : end)) return 'ongoing';
   return 'past';
+}
+
+export const statusLabels = {
+  upcoming: 'Registrations open',
+  ongoing: 'Happening now',
+  past: 'Finished',
+} as const;
+
+/** Main button text: once an event has started we stop asking people to register. */
+export function eventActionLabel(event: EventRecord): string {
+  return eventStatus(event) === 'ongoing' ? 'Go to the event site' : 'Register your team';
 }
 
 export interface OpportunityRecord {

@@ -49,7 +49,6 @@ export function Footer() {
         <nav aria-label="Legal">
           <a href="#privacy-policy">Privacy policy</a>
           <a href="#terms">Terms</a>
-          <a href="#privacy-requests">Manage your data</a>
         </nav>
       </div>
     </footer>

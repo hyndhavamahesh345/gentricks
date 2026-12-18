@@ -3,18 +3,17 @@ import { Footer } from './components/common/Footer';
 import { Header } from './components/common/Header';
 import { EventDetail } from './components/EventDetail';
 import { Homepage } from './components/Homepage';
-import { DataPrivacyPortal } from './components/legal/DataPrivacyPortal';
 import { PrivacyPolicy } from './components/legal/PrivacyPolicy';
 import { TermsAndConditions } from './components/legal/TermsAndConditions';
 import { SectionPage, type SectionPageName } from './components/SectionPage';
 import { findEvent } from './data/ecosystem';
 import { useReveal } from './lib/motion';
 
-type StaticRoute = SectionPageName | 'privacy-policy' | 'terms' | 'privacy-requests' | 'grievance';
+type StaticRoute = SectionPageName | 'privacy-policy' | 'terms';
 type Route = { page: 'home' } | { page: StaticRoute } | { page: 'event'; id: string };
 
 const sectionPages: SectionPageName[] = ['ecosystem', 'events', 'opportunities'];
-const legalPages: StaticRoute[] = ['privacy-policy', 'terms', 'privacy-requests', 'grievance'];
+const legalPages: StaticRoute[] = ['privacy-policy', 'terms'];
 const homeAnchors = ['join', 'our-story', 'story', 'community', 'top', ''];
 
 const routeMeta: Record<StaticRoute | 'home', { title: string; description: string }> = {
@@ -36,19 +35,11 @@ const routeMeta: Record<StaticRoute | 'home', { title: string; description: stri
   },
   'privacy-policy': {
     title: 'Privacy Policy | GENTRICKS',
-    description: 'GENTRICKS Privacy Policy and DPDP Act 2023 compliance notice.',
+    description: 'What Gentricks does with the details you send us, and how to see, correct or delete them.',
   },
   terms: {
     title: 'Terms & Conditions | GENTRICKS',
     description: 'Platform usage terms and community guidelines for the GENTRICKS ecosystem.',
-  },
-  'privacy-requests': {
-    title: 'Manage Your Data & Privacy | GENTRICKS',
-    description: 'Exercise your Data Principal rights under the DPDP Act 2023 with GENTRICKS.',
-  },
-  grievance: {
-    title: 'Privacy Grievance Redressal | GENTRICKS',
-    description: 'Submit a data protection grievance under Section 13 of the DPDP Act 2023.',
   },
 };
 
@@ -59,6 +50,8 @@ function readHash(): string {
 function readRoute(): Route {
   const value = readHash();
   if (value === 'programs') return { page: 'events' };
+  // Old links to the data request page now land on the privacy policy.
+  if (value === 'privacy-requests' || value === 'grievance') return { page: 'privacy-policy' };
   if (value.startsWith('events/')) {
     const id = value.slice('events/'.length);
     if (findEvent(id)) return { page: 'event', id };
@@ -134,9 +127,6 @@ function App() {
         return <PrivacyPolicy />;
       case 'terms':
         return <TermsAndConditions />;
-      case 'privacy-requests':
-      case 'grievance':
-        return <DataPrivacyPortal />;
       case 'event':
         return <EventDetail id={route.id} />;
       case 'ecosystem':

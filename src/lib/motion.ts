@@ -24,7 +24,7 @@ export function useReveal(key: unknown) {
     );
     pending().forEach((n) => observer.observe(n));
 
-    // Content that renders later (tab panels, data loaded from Firestore) gets observed too.
+    // Content that renders later (tab panels, filtered lists) gets observed too.
     const mutations = new MutationObserver(() => pending().forEach((n) => observer.observe(n)));
     mutations.observe(document.body, { childList: true, subtree: true });
 

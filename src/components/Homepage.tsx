@@ -1,8 +1,7 @@
 import { ArrowUpRight, MessagesSquare, Presentation, Trophy } from 'lucide-react';
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { COLLAB_EMAIL, ecosystemData, eventStatus, findEvent, mailto, WHATSAPP_COMMUNITY_URL } from '../data/ecosystem';
+import { ecosystemData, eventActionLabel, eventStatus, findEvent, mailto, statusLabels, WHATSAPP_COMMUNITY_URL } from '../data/ecosystem';
 import { trackPointer } from '../lib/motion';
-import { submitCommunityMember } from '../services/firebase';
 import { CountdownDisplay } from './common/CountdownDisplay';
 
 interface PathStep {
@@ -73,8 +72,6 @@ const pathSteps: PathStep[] = [
   },
 ];
 
-const emptyForm = { full_name: '', email: '', phone: '', city: '', role: '', interests: '', consent: false };
-
 function setParallax(event: PointerEvent<HTMLElement>) {
   if (event.pointerType !== 'mouse') return;
   const rect = event.currentTarget.getBoundingClientRect();
@@ -85,8 +82,6 @@ function setParallax(event: PointerEvent<HTMLElement>) {
 }
 
 export function Homepage() {
-  const [joinForm, setJoinForm] = useState(emptyForm);
-  const [joinStatus, setJoinStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [activeStep, setActiveStep] = useState(0);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -94,20 +89,6 @@ export function Homepage() {
   const pastFlagship = findEvent('agentic-x-2');
   const step = pathSteps[activeStep];
   const stepIsExternal = step.actionHref.startsWith('http');
-
-  const update = (field: keyof typeof emptyForm) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-    setJoinForm({ ...joinForm, [field]: event.target.value });
-
-  const handleJoinSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setJoinStatus('submitting');
-    try {
-      await submitCommunityMember({ ...joinForm });
-      setJoinStatus('success');
-    } catch {
-      setJoinStatus('error');
-    }
-  };
 
   const onTabKey = (event: KeyboardEvent<HTMLButtonElement>) => {
     const last = pathSteps.length - 1;
@@ -127,7 +108,7 @@ export function Homepage() {
       {/* Hero */}
       <section className="hero" aria-labelledby="hero-title" onPointerMove={setParallax}>
         <div className="hero-media" aria-hidden="true">
-          <img src="/gentricks-signal-v1.png" alt="" width="1536" height="1024" fetchPriority="high" />
+          <img src="/gentricks-signal-v1.webp" alt="" width="1536" height="1024" fetchPriority="high" />
         </div>
         <svg className="hero-orbit" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <defs>
@@ -171,7 +152,7 @@ export function Homepage() {
           {nextEvent && (
             <a href={`#events/${nextEvent.id}`} className="hero-event glass" onPointerMove={trackPointer}>
               <span className="hero-event-top">
-                <span className="tag tag-live"><span className="live-dot" aria-hidden="true" />Registrations open</span>
+                <span className="tag tag-live"><span className="live-dot" aria-hidden="true" />{statusLabels[eventStatus(nextEvent)]}</span>
                 <ArrowUpRight size={18} aria-hidden="true" className="hero-event-arrow" />
               </span>
               <strong className="hero-event-title">{nextEvent.title}</strong>
@@ -193,7 +174,7 @@ export function Homepage() {
 
           <div className="bento">
             <article className="bento-card bento-feature spot" onPointerMove={trackPointer} data-reveal>
-              <img src="/images/community-builders-hero.jpg" alt="" className="bento-bg" loading="lazy" />
+              <img src="/images/community-builders-hero.webp" alt="" className="bento-bg" loading="lazy" />
               <div className="bento-body">
                 <Trophy size={22} aria-hidden="true" className="bento-icon" />
                 <h3>Hackathons</h3>
@@ -222,7 +203,7 @@ export function Homepage() {
           <div className="wrap">
             <div className="featured-panel spot" onPointerMove={trackPointer} data-reveal>
               <div className="featured-main">
-                <p className="tag tag-live"><span className="live-dot" aria-hidden="true" />Next hackathon</p>
+                <p className="tag tag-live"><span className="live-dot" aria-hidden="true" />{eventStatus(nextEvent) === 'ongoing' ? statusLabels.ongoing : 'Next hackathon'}</p>
                 <h2 id="featured-title" className="featured-title">{nextEvent.title}</h2>
                 <p className="featured-lede">{nextEvent.tagline}</p>
                 <CountdownDisplay target={nextEvent.startsAt} size="lg" />
@@ -233,7 +214,7 @@ export function Homepage() {
                   <div><dt>Entry</dt><dd>{nextEvent.fee}</dd></div>
                 </dl>
                 <div className="actions">
-                  <a href={nextEvent.link} target="_blank" rel="noreferrer" className="btn btn-primary">Register your team</a>
+                  <a href={nextEvent.link} target="_blank" rel="noreferrer" className="btn btn-primary">{eventActionLabel(nextEvent)}</a>
                   <a href={`#events/${nextEvent.id}`} className="btn btn-ghost">Tracks, prizes and rules</a>
                 </div>
               </div>
@@ -346,62 +327,12 @@ export function Homepage() {
       {/* Join */}
       <section id="join" className="section join" aria-labelledby="join-title">
         <div className="join-glow" aria-hidden="true" />
-        <div className="wrap join-grid">
-          <div className="join-copy" data-reveal>
-            <h2 id="join-title" className="section-title section-title-lg">Bring an idea, or just curiosity.</h2>
-            <p>Tell us a little about you and we&apos;ll send you events, sessions and openings that fit.</p>
-            <p className="join-alt">
-              Prefer chat? <a href={WHATSAPP_COMMUNITY_URL} target="_blank" rel="noreferrer">Join the WhatsApp community</a>
-            </p>
-          </div>
-
-          <div className="join-panel glass" data-reveal style={{ '--d': '100ms' } as React.CSSProperties}>
-            {joinStatus === 'success' ? (
-              <div className="join-done" role="status">
-                <span className="join-done-mark" aria-hidden="true" />
-                <h3>You&apos;re in.</h3>
-                <p>We&apos;ll email you when the next event or session opens. Meanwhile, say hello in the WhatsApp community.</p>
-                <a href={WHATSAPP_COMMUNITY_URL} target="_blank" rel="noreferrer" className="btn btn-primary">Open WhatsApp community</a>
-              </div>
-            ) : (
-              <form className="join-form" onSubmit={handleJoinSubmit}>
-                <label className="field"><span>Full name</span><input required autoComplete="name" value={joinForm.full_name} onChange={update('full_name')} /></label>
-                <label className="field"><span>Email</span><input required type="email" autoComplete="email" value={joinForm.email} onChange={update('email')} /></label>
-                <label className="field"><span>Phone</span><input required type="tel" autoComplete="tel" placeholder="+91" value={joinForm.phone} onChange={update('phone')} /></label>
-                <label className="field"><span>City</span><input required autoComplete="address-level2" value={joinForm.city} onChange={update('city')} /></label>
-                <label className="field">
-                  <span>I am a</span>
-                  <select required value={joinForm.role} onChange={update('role')}>
-                    <option value="">Choose one</option>
-                    <option>Builder</option><option>Creator</option><option>Student</option><option>Entrepreneur</option>
-                  </select>
-                </label>
-                <label className="field">
-                  <span>Most interested in</span>
-                  <select required value={joinForm.interests} onChange={update('interests')}>
-                    <option value="">Choose one</option>
-                    <option>Events and workshops</option><option>Hackathons and projects</option><option>Internships</option><option>Starting up</option>
-                  </select>
-                </label>
-                <label className="consent">
-                  <input required type="checkbox" checked={joinForm.consent} onChange={(event) => setJoinForm({ ...joinForm, consent: event.target.checked })} />
-                  <span>
-                    I agree to Gentricks using these details to send me community updates, events and opportunities, as described in the{' '}
-                    <a href="#privacy-policy">privacy policy</a>.
-                  </span>
-                </label>
-                <div className="form-foot">
-                  <button type="submit" className="btn btn-primary btn-lg" disabled={joinStatus === 'submitting'}>
-                    {joinStatus === 'submitting' ? 'Joining…' : 'Join the community'}
-                  </button>
-                  {joinStatus === 'error' && (
-                    <p className="form-error" role="alert">
-                      Your details weren&apos;t saved. Check your connection and try again, or email {COLLAB_EMAIL}.
-                    </p>
-                  )}
-                </div>
-              </form>
-            )}
+        <div className="wrap join-copy" data-reveal>
+          <h2 id="join-title" className="section-title section-title-lg">Bring an idea, or just curiosity.</h2>
+          <p>Join our WhatsApp community to hear about events, find teammates and share what you&apos;re building.</p>
+          <div className="actions">
+            <a href={WHATSAPP_COMMUNITY_URL} target="_blank" rel="noreferrer" className="btn btn-primary btn-lg">Join on WhatsApp</a>
+            <a href={mailto('Hello Gentricks')} className="btn btn-ghost btn-lg">Email us</a>
           </div>
         </div>
       </section>
